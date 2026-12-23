@@ -222,7 +222,7 @@
 ### `S0-YAZ-1` — Akun layanan dan environment awal
 **Pemilik:** Yazka · **Pendukung:** Rafliza · **REQ:** 25, 28, 39, 50, 59.
 
-- [ ] Buat project Supabase; matikan **Allow new users to sign up** sebelum aplikasi digunakan.
+- [x] Buat project Supabase; matikan **Allow new users to sign up** sebelum aplikasi digunakan.
 - [ ] Buat project Vercel dan hubungkan repo.
 - [ ] Pastikan akses DNS/domain `studenthub.web.id` berada pada minimal dua pengurus.
 - [ ] Siapkan akun Gmail organisasi dengan 2FA dan app password; simpan hanya pada secret manager/Vercel env.
