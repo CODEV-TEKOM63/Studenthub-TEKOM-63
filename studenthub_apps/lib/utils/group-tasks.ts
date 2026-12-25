@@ -2,7 +2,7 @@ import type {
   TaskCardData,
   TaskGroupData,
   TaskGroupKey,
-} from '../../components/features/tasks/presentation'
+} from '@/components/features/tasks/presentation'
 import { parseTimestamp } from './task-timestamp'
 
 const GROUP_ORDER: readonly TaskGroupKey[] = [

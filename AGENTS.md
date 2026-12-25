@@ -168,3 +168,65 @@ Masukkan data dalam urutan tabel. Ekspektasi Hari ini ialah T4 → T2 → T3. Un
 - `task-timestamp.ts` menjadi sumber tunggal validasi ketat timestamp. `groupTasks` tetap melempar `RangeError` untuk `now` atau deadline invalid. `TaskCard` menangani `RangeError` dengan teks “Tidak tersedia” dan memformat deadline valid dalam WIB.
 - Pemeriksaan lokal mengonfirmasi allowlist HTTP(S), penolakan skema lain serta URL relatif, dan atribut `noopener noreferrer`. Feedback tetap berasal dari parent per ID tugas. Pending menonaktifkan tombol, pesan sukses memakai hasil aksi yang dikonfirmasi, dan error menampilkan pesan umum.
 - Assertion Node lulus untuk offset/Z, tanggal 30 Februari, tahun kabisat valid dan invalid, timestamp tanpa offset, offset invalid, format WIB, dan regresi T1–T7 di UTC, America/Los_Angeles, serta Pacific/Auckland. Tes URL juga lulus. Render React dan typecheck formal belum dijalankan.
+
+### Integrasi fondasi Next.js setelah merge 65a2725
+
+- S1-RAS-1 sedang berjalan. Aplikasi memakai `studenthub_apps/app/` dan alias `@/*` mengarah ke root aplikasi. Sesuai panduan lokal Next.js tentang struktur proyek dan batas client/server, komponen bersama serta utilitas ditempatkan sejajar dengan `app/`.
+- `src/components/features/tasks/` berpindah ke `studenthub_apps/components/features/tasks/` untuk TaskCard.tsx, TaskGroup.tsx, TaskListState.tsx, presentation.ts, dan fixtures.ts. `src/lib/utils/` berpindah ke `studenthub_apps/lib/utils/` untuk group-tasks.ts dan task-timestamp.ts.
+- Dua import lintas direktori pada TaskCard dan group-tasks memakai alias `@/`. Import lokal tetap relatif. Ketiga komponen interaktif mempertahankan `'use client'`. Parent klien menyediakan callback interaksi.
+- Verifikasi terhadap HEAD menunjukkan tujuh file sudah berpindah dengan perubahan terbatas pada dua import. Pemeriksaan PowerShell berhasil setelah pemanggilan Git dari proses Node terkena EPERM.
+- Di `studenthub_apps`, `npm run lint` dan `npx --no-install tsc --noEmit` lulus tanpa diagnostik. Tipe Next.js sudah tersedia. UI kit Azzam dan Vitest masih tertunda. Tes render, interaksi, dan viewport belum dijalankan pada tahap ini.
+
+### Preview lokal sementara S1-RAS-1
+
+- `studenthub_apps/app/rasya-preview/page.tsx` hanya untuk pemeriksaan lokal. Biarkan untracked dan keluarkan dari PR. Jalankan `npm run dev -- -H 127.0.0.1 -p 3137` dari `studenthub_apps`, lalu buka `/rasya-preview`.
+- Preview memakai `TASK_FIXTURES`, `TASK_FIXTURE_NOW`, `groupTasks`, `TaskGroup` (termasuk TaskCard), dan `TaskListState`. Pilih Normal, Loading, Error dengan Coba Lagi, atau Empty. Pilih hasil aksi sebelum klik kartu. Pending dapat diselesaikan per ID dengan Sukses atau Gagal. Reset fixture memulihkan kondisi awal.
+- Lint dan typecheck lulus. GET lokal menghasilkan HTTP 200 dengan urutan T1, T4 → T2 → T3, T5, T6 → T7. Chrome headless lulus untuk state daftar, retry, pending per kartu, gagal, sukses, pembatalan, perubahan urutan T4, keluarnya T1 setelah selesai, dan reset.
+- Assertion gabungan viewport awal gagal. Pengukuran ulang setelah halaman siap dan React terhidrasi pada 360/768/1280 px menunjukkan lebar dokumen dalam viewport dan ukuran minimum tombol 62 × 44 px. Review visual manual dan pembaca layar masih tertunda.
+
+### Tahap 15.5 — Penyempurnaan UI/UX S1-RAS-1
+
+- TaskCard, TaskGroup, dan TaskListState memakai utility Tailwind lokal, fokus keyboard, dan varian terang/gelap. Status terlambat mengikuti atribut kelompok dari hasil grouping WIB. Kartu selesai memakai label dan tanda centang. Heading kelompok menyertakan jumlah tugas. Skeleton menghormati preferensi pengurangan gerak.
+- Preview sementara menata kontrol simulasi dan ringkasan penyelesaian fixture. Biarkan `app/rasya-preview/` untracked dan di luar PR. Styling komponen siap disesuaikan saat UI kit Azzam tersedia.
+- `npm run lint` dan `npx --no-install tsc --noEmit` lulus. Server lokal berhasil setelah izin tambahan untuk spawn EPERM. GET preview HTTP 200. Pemeriksaan Chrome headless lulus setelah perbaikan selector hitungan dan serialisasi DOM pada skrip uji.
+- Pada 360/768/1280 px dalam mode terang dan gelap, lebar dokumen dalam viewport, termasuk saat teks panjang disuntikkan sementara di DOM. Target tombol dan tautan minimal 44 × 44 px. Fokus keyboard diperiksa pada 17 kontrol.
+- Interaksi daftar, retry, pending per ID, sukses, gagal, pembatalan, perubahan urutan, kelompok kosong, dan reset lulus. Pengujian pembaca layar dan review visual manual masih tertunda.
+
+### Tahap 16.1 — Rencana unit test Vitest S1-RAS-1
+
+Status: rencana, belum diimplementasikan atau dijalankan sebagai tes Vitest. Prioritas Wajib di bawah menurunkan cakupan dari Task-Rasya S1-RAS-1, REQ-15/16/18/19 dan DoD. Gunakan fixture fiktif T1–T7 dan `now = 2026-12-24T10:00:00+07:00`, kecuali disebut lain. Expected output adalah perilaku yang harus diverifikasi, bukan hasil tes.
+
+**TaskCard — Wajib**
+
+- T2 → judul Latihan T2, SIM-01, Praktikum Simulasi, waktu 24 Desember 2026 pukul 16.00 WIB, status belum selesai, dua tautan, tombol berlabel aksesibel Tandai Selesai. T3 → status selesai dan Batalkan Selesai. T1 dalam TaskGroup overdue → penanda Terlambat dan status belum selesai dapat dikenali.
+- Klik T2 → callback sekali dengan `('T2', true)`. Klik T3 → `('T3', false)`. Input feedback pending untuk T2 → status memproses, tombol T2 disabled dan callback tidak terpanggil saat klik. Setelah rerender error → pesan umum dengan role alert dan tombol kembali aktif. Tanpa feedback/idle → tidak ada pesan sukses.
+- Success `isCompleted: true` → “Tugas berhasil ditandai selesai.” Success `false` → “Status selesai berhasil dibatalkan.” Keduanya role status. Error → “Gagal mengubah status tugas. Silakan coba lagi.” dengan role alert dan tanpa detail internal. Success hanya diuji setelah parent memasok feedback tersebut.
+- T1 dengan `links: []` → tidak ada daftar tautan. Input dua URL HTTP(S) → dua link dengan target blank dan rel noopener noreferrer. `javascript:`, `data:`, `ftp:`, URL relatif dan malformed → tidak dirender. Dua URL identik → satu link. Deadline `2026-02-30T10:00:00Z` atau tanpa offset → “Tidak tersedia”, tanpa crash.
+
+**TaskGroup — Wajib**
+
+- Masing-masing key overdue/today/tomorrow/thisWeek → heading Terlambat/Hari ini/Besok/Minggu ini dengan jumlah tugas dan section berlabel heading. `today: [T4,T2,T3]` → tiga kartu dalam urutan yang sama. `tasks: []` → jumlah 0 dan “Tidak ada tugas di kelompok ini.”
+- Feedback `{T2: pending, T3: error}` → hanya T2 disabled dan hanya T3 menampilkan error. Klik T4 → callback `('T4', true)`. Rerender tanpa entri T2 → T2 aktif kembali.
+
+**TaskListState — Wajib**
+
+- `loading` → role status berisi “Memuat tugas...” dan skeleton tersembunyi dari assistive technology. `empty` → role status berisi tepat “Tidak ada tugas dalam 7 hari ke depan”. `error` → role alert “Gagal memuat tugas.” dan tombol Coba Lagi. Klik tombol → callback retry sekali, tanpa raw error.
+
+**group-tasks — Wajib**
+
+- T1–T7 → overdue [T1], today [T4,T2,T3], tomorrow [T5], thisWeek [T6,T7]. `[]` → empat kelompok kosong berurutan. Freeze input dan task, lalu kelompokkan → input tidak berubah.
+- Dua tugas H0 belum selesai sebelum dan sesudah `now` → yang lewat di overdue dan yang belum lewat di today. Deadline tepat `now` → today. Tugas selesai yang sudah lewat pada H0 → today. Tugas selesai pada H−1 → tidak ditampilkan.
+- Dengan referensi tetap, tugas belum selesai H−7 00:00 → overdue, H−8 23:59:59 → tidak ditampilkan, H+1 00:00 → tomorrow, H+2 00:00 dan H+7 23:59:59 → thisWeek, H+8 00:00 → tidak ditampilkan. H−7 kalender adalah keputusan sementara yang masih memerlukan konfirmasi PM.
+- Dalam satu grup, input [selesai deadline 11:00, belum selesai 16:00, belum selesai 14:00] → urutan 14:00, 16:00, selesai 11:00. Deadline dan status identik dengan ID B, A → A, B. Status berubah melalui parent dan grouping dipanggil ulang → urutan berubah sesuai aturan.
+- `now` invalid → RangeError menyebut now. `dueAt` invalid untuk T1 → RangeError menyebut dueAt dan T1 tanpa hasil parsial. Waktu `2026-12-24T17:00:00Z` → tanggal 25 Desember WIB dan tomorrow. Jalankan kasus representatif dalam proses TZ UTC, America/Los_Angeles, Pacific/Auckland → output identik.
+
+**task-timestamp — Wajib**
+
+- `2026-12-25T00:00:00+07:00` dan `2026-12-24T17:00:00Z` → epoch identik. `2024-02-29T12:00:00Z` valid → epoch sesuai UTC. Fraksi detik valid → epoch sesuai presisi milidetik JavaScript.
+- `2026-02-30T10:00:00Z`, `2025-02-29T12:00:00Z`, `1900-02-29T12:00:00Z`, timestamp tanpa offset, `+24:00`, `+07:60`, string kosong → RangeError memuat nama field. Uji juga `now` dan `dueAt` melalui pemanggil.
+
+**Tambahan dan batas alat**
+
+- Test komponen dalam container dengan teks judul, nama course, URL panjang → semua teks tetap dapat diakses. Verifikasi fokus, target 44 × 44 px, tidak ada scroll horizontal, label status terlambat aktual dan layout 360/768/1280 px lewat browser nyata. DOM simulator tidak menghitung layout atau Tailwind secara andal. Uji reduced motion, mode gelap, screen reader, dan kesesuaian feedback saat parent mereset state. Tambahan tahun baru: `now=2026-12-31T12:00:00+07:00`, deadline `2026-12-31T17:00:00Z` → tomorrow.
+- Dependency usulan untuk diselaraskan dengan konfigurasi tim: Vitest dan environment DOM seperti jsdom; React Testing Library dan user-event untuk render/interaksi; jest-dom opsional untuk matcher aksesibilitas. React, React DOM, TypeScript sudah tersedia. Alias `@/*` harus diresolusikan dalam runner sesuai konfigurasi tim. Pilih lokasi, versi dan setup setelah tooling tim tersedia; browser runner diperlukan untuk geometri dan CSS nyata.
+- Blocker: Vitest, environment DOM dan konfigurasi tes tim belum tersedia pada pemeriksaan package.json. UI kit Azzam belum tersedia. Jangan menganggap assertion Node/Chrome terdahulu sebagai hasil Vitest. Preview lokal tetap di luar PR.
