@@ -225,7 +225,7 @@
 - [x] Buat project Supabase; matikan **Allow new users to sign up** sebelum aplikasi digunakan.
 - [ ] Buat project Vercel dan hubungkan repo.
 - [x] Pastikan akses DNS/domain `studenthub.web.id` berada pada minimal dua pengurus.
-- [ ] Siapkan akun Gmail organisasi dengan 2FA dan app password; simpan hanya pada secret manager/Vercel env.
+- [x] Siapkan akun Gmail organisasi dengan 2FA dan app password; simpan hanya pada secret manager/Vercel env.
 - [x] Siapkan akun Brevo dan verifikasi domain dengan SPF/DKIM (serta DMARC bila tersedia/ditetapkan).
 - [ ] Buat bot Telegram melalui BotFather dan simpan token secara privat; nonaktifkan kemampuan bot bergabung ke grup bila sesuai konfigurasi yang diputuskan.
 - [x] Jangan memasukkan nilai secret ke `.env.example`, dokumentasi, issue, screenshot, atau chat.
