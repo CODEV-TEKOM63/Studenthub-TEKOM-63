@@ -73,7 +73,7 @@ jobs:
         working-directory: studenthub_apps
         run: npx tsc --noEmit
 
-      - name: Run Vitest (jika script test tersedia)
+      - name: Run Vitest
         working-directory: studenthub_apps
         run: |
           if node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.test ? 0 : 1)"; then
