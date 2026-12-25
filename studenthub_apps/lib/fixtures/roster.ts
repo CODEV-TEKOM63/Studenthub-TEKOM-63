@@ -102,19 +102,3 @@ export const MOCK_ROSTER_ENTRIES: RosterEntry[] = [
     created_at: "2026-12-19T08:35:00Z",
   },
 ];
-
-/**
- * Sample CSV covering valid rows, lowercase NIM normalization, blank lines,
- * invalid email domain, duplicate against existing roster, duplicate in CSV,
- * and missing columns.
- */
-export const SAMPLE_ROSTER_CSV = `nim,full_name,ipb_email
-j0404269011,Indah Permata (Fiktif),indah.permata@apps.ipb.ac.id
-J0404269012,"Joko, Santoso (Fiktif)",joko.santoso@apps.ipb.ac.id
-
-J0404269001,Duplikat Roster (Fiktif),duplikat.roster@apps.ipb.ac.id
-J0404269013,Email Salah Domain,budi.salah@gmail.com
-J0404269011,Duplikat Di CSV,indah.lain@apps.ipb.ac.id
-J040426901,NIM Kurang Digit,nim.pendek@apps.ipb.ac.id
-J0404269014,Kolom Hilang
-`;

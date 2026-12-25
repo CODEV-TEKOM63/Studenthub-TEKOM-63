@@ -125,7 +125,7 @@ export function RosterTable({
                       title={
                         entry.status === "disabled"
                           ? "Aktifkan kembali akun terlebih dulu untuk mereset password"
-                          : "Kirim password awal baru (REQ-07)"
+                          : "Kirim password awal baru"
                       }
                       className="inline-flex min-h-[36px] items-center rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/50 dark:disabled:border-slate-800 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-500"
                     >

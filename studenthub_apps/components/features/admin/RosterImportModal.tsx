@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { SAMPLE_ROSTER_CSV } from "@/lib/fixtures/roster";
 import { parseRosterCsv } from "@/lib/validators/roster";
 import type {
   RosterCsvParseResult,
@@ -48,10 +47,6 @@ export function RosterImportModal({
     reader.readAsText(file, "UTF-8");
   }
 
-  function handleLoadSample() {
-    processCsvText(SAMPLE_ROSTER_CSV, "contoh-roster-fiktif.csv");
-  }
-
   function handleDownloadTemplate() {
     const blob = new Blob([TEMPLATE_CSV], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -94,8 +89,7 @@ export function RosterImportModal({
               <code className="rounded bg-slate-100 px-1 py-0.5 text-xs dark:bg-slate-800">
                 nim,full_name,ipb_email
               </code>
-              . Validasi di sini bersifat preview sisi klien; validasi server
-              tetap dijalankan saat integrasi database.
+              . Pastikan setiap baris valid sebelum disimpan ke roster.
             </p>
           </div>
           <button
@@ -135,13 +129,6 @@ export function RosterImportModal({
                 className="inline-flex items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
               >
                 Pilih File CSV
-              </button>
-              <button
-                type="button"
-                onClick={handleLoadSample}
-                className="inline-flex items-center rounded-lg border border-blue-300 bg-blue-50 px-3.5 py-2 text-xs font-medium text-blue-700 transition hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200 dark:hover:bg-blue-900/60"
-              >
-                Muat Contoh CSV
               </button>
               <button
                 type="button"

@@ -37,7 +37,8 @@ export function RosterFormModal({
     initialEntry != null &&
     (initialEntry.status === "password_sent" ||
       initialEntry.status === "verified");
-  const nimLocked = isEdit;
+  const nimLocked =
+    isEdit && initialEntry != null && initialEntry.status !== "registered";
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -180,7 +181,7 @@ export function RosterFormModal({
               <p className="mt-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-200">
                 Email IPB tidak dapat diubah pada status{" "}
                 <strong>{initialEntry?.status}</strong>. Gunakan fitur Reset
-                Password (REQ-07) untuk mengirim ulang kredensial.
+                Password untuk mengirim ulang kredensial.
               </p>
             ) : errors.ipb_email ? (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">

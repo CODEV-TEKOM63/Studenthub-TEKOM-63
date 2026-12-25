@@ -120,11 +120,11 @@ export function RosterConfirmDialog({
               <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
                 Reset password ditolak untuk akun berstatus{" "}
                 <strong>Nonaktif</strong>. Aktifkan kembali akun terlebih dulu
-                sebelum melakukan reset password (REQ-07).
+                sebelum melakukan reset password.
               </p>
             ) : (
               <>
-                <p>Konfirmasi pengiriman password awal baru (simulasi mock):</p>
+                <p>Konfirmasi pengiriman password awal baru:</p>
                 <ul className="list-disc space-y-1 pl-5 text-xs sm:text-sm">
                   <li>
                     Password awal baru dibuat acak &amp; unik (berlaku 7 hari)
@@ -147,21 +147,16 @@ export function RosterConfirmDialog({
 
           {action === "disable" ? (
             <>
-              <p>
-                Apakah Anda yakin ingin menonaktifkan akun ini (simulasi mock)?
-              </p>
+              <p>Apakah Anda yakin ingin menonaktifkan akun ini?</p>
               <ul className="list-disc space-y-1 pl-5 text-xs sm:text-sm">
                 <li>
                   Status saat ini (
-                  <strong>{STATUS_LABEL[entry.status]}</strong>) disimpan di{" "}
-                  <code className="rounded bg-slate-100 px-1 py-0.5 text-xs dark:bg-slate-800">
-                    status_before_disabled
-                  </code>
-                  .
+                  <strong>{STATUS_LABEL[entry.status]}</strong>) akan disimpan
+                  agar dapat dipulihkan jika akun diaktifkan kembali.
                 </li>
                 <li>
                   Akses login ditolak, seluruh sesi aktif dicabut, dan pengingat
-                  email/Telegram dihentikan (REQ-08).
+                  email/Telegram dihentikan.
                 </li>
               </ul>
             </>
@@ -170,31 +165,20 @@ export function RosterConfirmDialog({
           {action === "enable" ? (
             isEnableMissingSnapshot ? (
               <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
-                Snapshot status sebelumnya (
-                <code className="font-mono text-xs">
-                  status_before_disabled
-                </code>
-                ) tidak tersedia. Pemulihan otomatis ditolak — silakan hubungi
-                Tech Lead untuk pemulihan manual.
+                Data status sebelumnya tidak tersedia sehingga pemulihan
+                otomatis tidak dapat dilakukan. Silakan lakukan pemulihan manual
+                oleh administrator.
               </p>
             ) : (
               <>
                 <p>
-                  Akun akan diaktifkan kembali (simulasi mock) dan statusnya
-                  dipulihkan ke:
+                  Akun akan diaktifkan kembali dan statusnya dipulihkan ke:
                 </p>
                 <div className="pt-1">
                   <RosterStatusBadge
                     status={entry.status_before_disabled ?? "registered"}
                   />
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Nilai{" "}
-                  <code className="rounded bg-slate-100 px-1 py-0.5 dark:bg-slate-800">
-                    status_before_disabled
-                  </code>{" "}
-                  akan dikosongkan setelah akun aktif kembali (REQ-08).
-                </p>
               </>
             )
           ) : null}

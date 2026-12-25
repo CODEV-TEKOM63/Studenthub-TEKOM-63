@@ -167,6 +167,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
           item.id === targetId
             ? {
                 ...item,
+                nim: data.nim,
                 full_name: data.full_name,
                 ipb_email: data.ipb_email,
               }
@@ -175,7 +176,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
       );
       setFeedback({
         tone: "success",
-        text: `Perubahan untuk ${data.nim} berhasil disimpan (mock).`,
+        text: `Perubahan untuk ${data.nim} berhasil disimpan.`,
       });
     }
 
@@ -214,7 +215,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
       );
       setFeedback({
         tone: "success",
-        text: `Reset password berhasil disimulasikan untuk ${target.nim}. Status diubah ke Password Terkirim (berlaku 7 hari).`,
+        text: `Reset password berhasil untuk ${target.nim}. Status diubah ke Password Terkirim (berlaku 7 hari).`,
       });
     } else if (action === "disable") {
       if (target.status === "disabled") {
@@ -236,13 +237,13 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
       );
       setFeedback({
         tone: "success",
-        text: `Akun ${target.nim} dinonaktifkan (mock). Status sebelumnya (${previousStatus}) tersimpan di status_before_disabled.`,
+        text: `Akun ${target.nim} berhasil dinonaktifkan.`,
       });
     } else if (action === "enable") {
       if (!target.status_before_disabled) {
         setFeedback({
           tone: "error",
-          text: `Gagal mengaktifkan kembali ${target.nim}: snapshot status_before_disabled kosong.`,
+          text: `Gagal mengaktifkan kembali ${target.nim}: data status sebelumnya tidak tersedia.`,
         });
         handleCloseConfirm();
         return;
@@ -262,7 +263,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
       );
       setFeedback({
         tone: "success",
-        text: `Akun ${target.nim} diaktifkan kembali (mock). Status dipulihkan ke ${restoredStatus}.`,
+        text: `Akun ${target.nim} berhasil diaktifkan kembali.`,
       });
     }
 
@@ -291,7 +292,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
     handleCloseImport();
     setFeedback({
       tone: "success",
-      text: `Impor CSV selesai (mock): ${summary.valid} berhasil didaftarkan, ${summary.invalid} gagal validasi.`,
+      text: `Impor CSV selesai: ${summary.valid} berhasil didaftarkan, ${summary.invalid} gagal validasi.`,
     });
   }
 
@@ -458,7 +459,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
         />
       ) : null}
 
-      {/* Confirmation dialog (REQ-07 & REQ-08) */}
+      {/* Confirmation dialog */}
       {confirmState.open && confirmState.entry ? (
         <RosterConfirmDialog
           action={confirmState.action}
