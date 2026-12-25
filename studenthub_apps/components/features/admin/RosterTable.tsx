@@ -9,6 +9,7 @@ interface RosterTableProps {
   hasActiveFilter: boolean;
   onEdit: (entry: RosterEntry) => void;
   onResetPassword: (entry: RosterEntry) => void;
+  onToggleActive: (entry: RosterEntry) => void;
   onResetFilters: () => void;
 }
 
@@ -18,6 +19,7 @@ export function RosterTable({
   hasActiveFilter,
   onEdit,
   onResetPassword,
+  onToggleActive,
   onResetFilters,
 }: RosterTableProps) {
   if (totalCount === 0) {
@@ -95,7 +97,15 @@ export function RosterTable({
                   {entry.ipb_email}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
-                  <RosterStatusBadge status={entry.status} />
+                  <div className="flex flex-col items-start gap-1">
+                    <RosterStatusBadge status={entry.status} />
+                    {entry.status === "disabled" &&
+                    entry.status_before_disabled ? (
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Sebelumnya: {entry.status_before_disabled}
+                      </span>
+                    ) : null}
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
@@ -121,6 +131,25 @@ export function RosterTable({
                     >
                       Reset Password
                     </button>
+                    {entry.status === "disabled" ? (
+                      <button
+                        type="button"
+                        onClick={() => onToggleActive(entry)}
+                        aria-label={`Aktifkan kembali ${entry.nim}`}
+                        className="inline-flex min-h-[36px] items-center rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
+                      >
+                        Aktifkan Kembali
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onToggleActive(entry)}
+                        aria-label={`Nonaktifkan ${entry.nim}`}
+                        className="inline-flex min-h-[36px] items-center rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-800 transition hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-200 dark:hover:bg-rose-900/50"
+                      >
+                        Nonaktifkan
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

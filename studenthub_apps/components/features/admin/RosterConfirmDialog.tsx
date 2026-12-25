@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { RosterEntry } from "@/types/roster";
+import type { AccountStatus, RosterEntry } from "@/types/roster";
 import { RosterStatusBadge } from "./RosterStatusBadge";
 
-export type RosterConfirmAction = "reset_password";
+export type RosterConfirmAction = "reset_password" | "disable" | "enable";
 
 interface RosterConfirmDialogProps {
   action: RosterConfirmAction;
@@ -12,6 +12,13 @@ interface RosterConfirmDialogProps {
   onCancel: () => void;
   onConfirm: (action: RosterConfirmAction, entry: RosterEntry) => void;
 }
+
+const STATUS_LABEL: Record<AccountStatus, string> = {
+  registered: "Terdaftar",
+  password_sent: "Password Terkirim",
+  verified: "Terverifikasi",
+  disabled: "Nonaktif",
+};
 
 export function RosterConfirmDialog({
   action,
@@ -36,6 +43,30 @@ export function RosterConfirmDialog({
 
   const isResetBlocked =
     action === "reset_password" && entry.status === "disabled";
+  const isEnableMissingSnapshot =
+    action === "enable" && entry.status_before_disabled == null;
+  const confirmDisabled = isResetBlocked || isEnableMissingSnapshot;
+
+  const meta = {
+    reset_password: {
+      title: "Reset Password Mahasiswa",
+      confirmLabel: "Reset Password",
+      confirmClass:
+        "bg-amber-600 text-white hover:bg-amber-700 focus-visible:outline-amber-600",
+    },
+    disable: {
+      title: "Nonaktifkan Akun Mahasiswa",
+      confirmLabel: "Nonaktifkan Akun",
+      confirmClass:
+        "bg-rose-600 text-white hover:bg-rose-700 focus-visible:outline-rose-600",
+    },
+    enable: {
+      title: "Aktifkan Kembali Akun",
+      confirmLabel: "Aktifkan Kembali",
+      confirmClass:
+        "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-emerald-600",
+    },
+  }[action];
 
   return (
     <div
@@ -51,7 +82,7 @@ export function RosterConfirmDialog({
             id="roster-confirm-title"
             className="text-lg font-semibold text-slate-900 dark:text-slate-100"
           >
-            Reset Password Mahasiswa
+            {meta.title}
           </h2>
           <button
             type="button"
@@ -63,6 +94,7 @@ export function RosterConfirmDialog({
           </button>
         </div>
 
+        {/* Target account summary */}
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm dark:border-slate-800 dark:bg-slate-800/50">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
@@ -78,39 +110,97 @@ export function RosterConfirmDialog({
           </p>
         </div>
 
+        {/* Contextual explanation */}
         <div
           id="roster-confirm-desc"
           className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300"
         >
-          {isResetBlocked ? (
-            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
-              Reset password ditolak untuk akun berstatus{" "}
-              <strong>Nonaktif</strong>. Aktifkan kembali akun terlebih dulu
-              sebelum melakukan reset password (REQ-07).
-            </p>
-          ) : (
+          {action === "reset_password" ? (
+            isResetBlocked ? (
+              <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
+                Reset password ditolak untuk akun berstatus{" "}
+                <strong>Nonaktif</strong>. Aktifkan kembali akun terlebih dulu
+                sebelum melakukan reset password (REQ-07).
+              </p>
+            ) : (
+              <>
+                <p>Konfirmasi pengiriman password awal baru (simulasi mock):</p>
+                <ul className="list-disc space-y-1 pl-5 text-xs sm:text-sm">
+                  <li>
+                    Password awal baru dibuat acak &amp; unik (berlaku 7 hari)
+                    dan dikirim ke email IPB di atas.
+                  </li>
+                  <li>
+                    Password lama tidak berlaku lagi dan seluruh sesi aktif
+                    mahasiswa akan dicabut.
+                  </li>
+                  <li>
+                    Mahasiswa wajib mengganti password saat login berikutnya.{" "}
+                    <span className="font-medium">
+                      Password tidak pernah ditampilkan di UI admin.
+                    </span>
+                  </li>
+                </ul>
+              </>
+            )
+          ) : null}
+
+          {action === "disable" ? (
             <>
-              <p>Konfirmasi pengiriman password awal baru (simulasi mock):</p>
+              <p>
+                Apakah Anda yakin ingin menonaktifkan akun ini (simulasi mock)?
+              </p>
               <ul className="list-disc space-y-1 pl-5 text-xs sm:text-sm">
                 <li>
-                  Password awal baru dibuat acak &amp; unik (berlaku 7 hari) dan
-                  dikirim ke email IPB di atas.
+                  Status saat ini (
+                  <strong>{STATUS_LABEL[entry.status]}</strong>) disimpan di{" "}
+                  <code className="rounded bg-slate-100 px-1 py-0.5 text-xs dark:bg-slate-800">
+                    status_before_disabled
+                  </code>
+                  .
                 </li>
                 <li>
-                  Password lama tidak berlaku lagi dan seluruh sesi aktif
-                  mahasiswa akan dicabut.
-                </li>
-                <li>
-                  Mahasiswa wajib mengganti password saat login berikutnya.{" "}
-                  <span className="font-medium">
-                    Password tidak pernah ditampilkan di UI admin.
-                  </span>
+                  Akses login ditolak, seluruh sesi aktif dicabut, dan pengingat
+                  email/Telegram dihentikan (REQ-08).
                 </li>
               </ul>
             </>
-          )}
+          ) : null}
+
+          {action === "enable" ? (
+            isEnableMissingSnapshot ? (
+              <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200">
+                Snapshot status sebelumnya (
+                <code className="font-mono text-xs">
+                  status_before_disabled
+                </code>
+                ) tidak tersedia. Pemulihan otomatis ditolak — silakan hubungi
+                Tech Lead untuk pemulihan manual.
+              </p>
+            ) : (
+              <>
+                <p>
+                  Akun akan diaktifkan kembali (simulasi mock) dan statusnya
+                  dipulihkan ke:
+                </p>
+                <div className="pt-1">
+                  <RosterStatusBadge
+                    status={entry.status_before_disabled ?? "registered"}
+                  />
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Nilai{" "}
+                  <code className="rounded bg-slate-100 px-1 py-0.5 dark:bg-slate-800">
+                    status_before_disabled
+                  </code>{" "}
+                  akan dikosongkan setelah akun aktif kembali (REQ-08).
+                </p>
+              </>
+            )
+          ) : null}
         </div>
 
+        {/* Actions */}
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             ref={cancelBtnRef}
@@ -122,11 +212,11 @@ export function RosterConfirmDialog({
           </button>
           <button
             type="button"
-            disabled={isResetBlocked}
+            disabled={confirmDisabled}
             onClick={() => onConfirm(action, entry)}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
+            className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400 ${meta.confirmClass}`}
           >
-            Reset Password
+            {meta.confirmLabel}
           </button>
         </div>
       </div>

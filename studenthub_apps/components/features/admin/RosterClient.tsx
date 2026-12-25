@@ -117,50 +117,22 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
     setConfirmState({ open: true, action: "reset_password", entry });
   }
 
-  function handleCloseConfirm() {
-    setConfirmState({ open: false, action: "reset_password", entry: null });
-    restoreFocus();
-  }
-
-  function handleConfirmAction(
-    action: RosterConfirmAction,
-    target: RosterEntry
-  ) {
-    if (action === "reset_password") {
-      if (target.status === "disabled") {
-        setFeedback({
-          tone: "error",
-          text: `Reset password ditolak untuk ${target.nim}: akun berstatus Nonaktif.`,
-        });
-        handleCloseConfirm();
-        return;
-      }
-
-      const now = new Date();
-      const expiresIso = new Date(now.getTime() + SEVEN_DAYS_MS).toISOString();
-      setEntries((prev) =>
-        prev.map((item) =>
-          item.id === target.id
-            ? {
-                ...item,
-                status: "password_sent",
-                password_sent_at: now.toISOString(),
-                password_expires_at: expiresIso,
-              }
-            : item
-        )
-      );
-      setFeedback({
-        tone: "success",
-        text: `Reset password berhasil disimulasikan untuk ${target.nim}. Status diubah ke Password Terkirim (berlaku 7 hari).`,
-      });
-    }
-
-    handleCloseConfirm();
+  function handleOpenToggleActive(entry: RosterEntry) {
+    captureTrigger();
+    setConfirmState({
+      open: true,
+      action: entry.status === "disabled" ? "enable" : "disable",
+      entry,
+    });
   }
 
   function handleCloseForm() {
     setFormState({ open: false, mode: "create", entry: null });
+    restoreFocus();
+  }
+
+  function handleCloseConfirm() {
+    setConfirmState({ open: false, action: "reset_password", entry: null });
     restoreFocus();
   }
 
@@ -210,6 +182,93 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
     handleCloseForm();
   }
 
+  function handleConfirmAction(
+    action: RosterConfirmAction,
+    target: RosterEntry
+  ) {
+    const now = new Date();
+    const nowIso = now.toISOString();
+
+    if (action === "reset_password") {
+      if (target.status === "disabled") {
+        setFeedback({
+          tone: "error",
+          text: `Reset password ditolak untuk ${target.nim}: akun berstatus Nonaktif.`,
+        });
+        handleCloseConfirm();
+        return;
+      }
+
+      const expiresIso = new Date(now.getTime() + SEVEN_DAYS_MS).toISOString();
+      setEntries((prev) =>
+        prev.map((item) =>
+          item.id === target.id
+            ? {
+                ...item,
+                status: "password_sent",
+                password_sent_at: nowIso,
+                password_expires_at: expiresIso,
+              }
+            : item
+        )
+      );
+      setFeedback({
+        tone: "success",
+        text: `Reset password berhasil disimulasikan untuk ${target.nim}. Status diubah ke Password Terkirim (berlaku 7 hari).`,
+      });
+    } else if (action === "disable") {
+      if (target.status === "disabled") {
+        handleCloseConfirm();
+        return;
+      }
+
+      const previousStatus = target.status;
+      setEntries((prev) =>
+        prev.map((item) =>
+          item.id === target.id
+            ? {
+                ...item,
+                status_before_disabled: previousStatus,
+                status: "disabled",
+              }
+            : item
+        )
+      );
+      setFeedback({
+        tone: "success",
+        text: `Akun ${target.nim} dinonaktifkan (mock). Status sebelumnya (${previousStatus}) tersimpan di status_before_disabled.`,
+      });
+    } else if (action === "enable") {
+      if (!target.status_before_disabled) {
+        setFeedback({
+          tone: "error",
+          text: `Gagal mengaktifkan kembali ${target.nim}: snapshot status_before_disabled kosong.`,
+        });
+        handleCloseConfirm();
+        return;
+      }
+
+      const restoredStatus = target.status_before_disabled;
+      setEntries((prev) =>
+        prev.map((item) =>
+          item.id === target.id
+            ? {
+                ...item,
+                status: restoredStatus,
+                status_before_disabled: null,
+              }
+            : item
+        )
+      );
+      setFeedback({
+        tone: "success",
+        text: `Akun ${target.nim} diaktifkan kembali (mock). Status dipulihkan ke ${restoredStatus}.`,
+      });
+    }
+
+    handleCloseConfirm();
+  }
+
   function handleConfirmImport(
     validRows: RosterCsvPreviewRow[],
     summary: { valid: number; invalid: number }
@@ -243,6 +302,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
 
   return (
     <div className="space-y-6">
+      {/* Feedback banner */}
       {feedback ? (
         <div
           role={feedback.tone === "error" ? "alert" : "status"}
@@ -268,6 +328,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
         </div>
       ) : null}
 
+      {/* Summary cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xs text-slate-500 dark:text-slate-400">Total</p>
@@ -307,6 +368,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
         </div>
       </div>
 
+      {/* Toolbar: Search, Status Filter, Actions */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row">
           <div className="relative flex-1 sm:max-w-sm">
@@ -365,15 +427,18 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
         </div>
       </div>
 
+      {/* Table */}
       <RosterTable
         entries={filteredEntries}
         totalCount={entries.length}
         hasActiveFilter={hasActiveFilter}
         onEdit={handleOpenEdit}
         onResetPassword={handleOpenResetPassword}
+        onToggleActive={handleOpenToggleActive}
         onResetFilters={handleResetFilters}
       />
 
+      {/* Add / Edit modal */}
       {formState.open ? (
         <RosterFormModal
           mode={formState.mode}
@@ -384,6 +449,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
         />
       ) : null}
 
+      {/* CSV Import modal */}
       {importOpen ? (
         <RosterImportModal
           existingEntries={entries}
@@ -392,6 +458,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
         />
       ) : null}
 
+      {/* Confirmation dialog (REQ-07 & REQ-08) */}
       {confirmState.open && confirmState.entry ? (
         <RosterConfirmDialog
           action={confirmState.action}
