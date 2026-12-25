@@ -25,8 +25,9 @@ export default function AdminRosterPage() {
             Roster Mahasiswa
           </h1>
           <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-            Kelola daftar pra-registrasi mahasiswa TEK 63 (REQ-01). Tambah satu
-            mahasiswa atau impor CSV dengan validasi format NIM dan domain email{" "}
+            Kelola daftar pra-registrasi mahasiswa TEK 63 (REQ-01, REQ-07).
+            Tambah satu mahasiswa, impor CSV, atau reset password dengan
+            validasi format NIM dan domain email{" "}
             <code className="rounded bg-slate-200/70 px-1 py-0.5 text-xs dark:bg-slate-800">
               @apps.ipb.ac.id
             </code>

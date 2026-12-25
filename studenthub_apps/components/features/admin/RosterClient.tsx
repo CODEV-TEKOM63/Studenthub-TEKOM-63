@@ -7,6 +7,10 @@ import type {
   RosterEntry,
   RosterFormInput,
 } from "@/types/roster";
+import {
+  RosterConfirmDialog,
+  type RosterConfirmAction,
+} from "./RosterConfirmDialog";
 import { RosterFormModal } from "./RosterFormModal";
 import { RosterImportModal } from "./RosterImportModal";
 import { RosterTable } from "./RosterTable";
@@ -19,6 +23,8 @@ interface FeedbackMessage {
   tone: "success" | "error";
   text: string;
 }
+
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 const STATUS_OPTIONS: { value: AccountStatus | "all"; label: string }[] = [
   { value: "all", label: "Semua Status" },
@@ -42,6 +48,12 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
     mode: "create" | "edit";
     entry: RosterEntry | null;
   }>({ open: false, mode: "create", entry: null });
+
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    action: RosterConfirmAction;
+    entry: RosterEntry | null;
+  }>({ open: false, action: "reset_password", entry: null });
 
   const [importOpen, setImportOpen] = useState(false);
 
@@ -98,6 +110,53 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
   function handleOpenEdit(entry: RosterEntry) {
     captureTrigger();
     setFormState({ open: true, mode: "edit", entry });
+  }
+
+  function handleOpenResetPassword(entry: RosterEntry) {
+    captureTrigger();
+    setConfirmState({ open: true, action: "reset_password", entry });
+  }
+
+  function handleCloseConfirm() {
+    setConfirmState({ open: false, action: "reset_password", entry: null });
+    restoreFocus();
+  }
+
+  function handleConfirmAction(
+    action: RosterConfirmAction,
+    target: RosterEntry
+  ) {
+    if (action === "reset_password") {
+      if (target.status === "disabled") {
+        setFeedback({
+          tone: "error",
+          text: `Reset password ditolak untuk ${target.nim}: akun berstatus Nonaktif.`,
+        });
+        handleCloseConfirm();
+        return;
+      }
+
+      const now = new Date();
+      const expiresIso = new Date(now.getTime() + SEVEN_DAYS_MS).toISOString();
+      setEntries((prev) =>
+        prev.map((item) =>
+          item.id === target.id
+            ? {
+                ...item,
+                status: "password_sent",
+                password_sent_at: now.toISOString(),
+                password_expires_at: expiresIso,
+              }
+            : item
+        )
+      );
+      setFeedback({
+        tone: "success",
+        text: `Reset password berhasil disimulasikan untuk ${target.nim}. Status diubah ke Password Terkirim (berlaku 7 hari).`,
+      });
+    }
+
+    handleCloseConfirm();
   }
 
   function handleCloseForm() {
@@ -311,6 +370,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
         totalCount={entries.length}
         hasActiveFilter={hasActiveFilter}
         onEdit={handleOpenEdit}
+        onResetPassword={handleOpenResetPassword}
         onResetFilters={handleResetFilters}
       />
 
@@ -329,6 +389,15 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
           existingEntries={entries}
           onClose={handleCloseImport}
           onConfirmImport={handleConfirmImport}
+        />
+      ) : null}
+
+      {confirmState.open && confirmState.entry ? (
+        <RosterConfirmDialog
+          action={confirmState.action}
+          entry={confirmState.entry}
+          onCancel={handleCloseConfirm}
+          onConfirm={handleConfirmAction}
         />
       ) : null}
     </div>

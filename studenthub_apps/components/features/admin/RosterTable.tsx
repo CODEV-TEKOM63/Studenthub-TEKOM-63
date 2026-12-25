@@ -8,6 +8,7 @@ interface RosterTableProps {
   totalCount: number;
   hasActiveFilter: boolean;
   onEdit: (entry: RosterEntry) => void;
+  onResetPassword: (entry: RosterEntry) => void;
   onResetFilters: () => void;
 }
 
@@ -16,6 +17,7 @@ export function RosterTable({
   totalCount,
   hasActiveFilter,
   onEdit,
+  onResetPassword,
   onResetFilters,
 }: RosterTableProps) {
   if (totalCount === 0) {
@@ -96,14 +98,30 @@ export function RosterTable({
                   <RosterStatusBadge status={entry.status} />
                 </td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
-                  <button
-                    type="button"
-                    onClick={() => onEdit(entry)}
-                    aria-label={`Edit ${entry.nim}`}
-                    className="inline-flex min-h-[36px] items-center rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                  >
-                    Edit
-                  </button>
+                  <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(entry)}
+                      aria-label={`Edit ${entry.nim}`}
+                      className="inline-flex min-h-[36px] items-center rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={entry.status === "disabled"}
+                      onClick={() => onResetPassword(entry)}
+                      aria-label={`Reset password ${entry.nim}`}
+                      title={
+                        entry.status === "disabled"
+                          ? "Aktifkan kembali akun terlebih dulu untuk mereset password"
+                          : "Kirim password awal baru (REQ-07)"
+                      }
+                      className="inline-flex min-h-[36px] items-center rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-800 transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-900/50 dark:disabled:border-slate-800 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-500"
+                    >
+                      Reset Password
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
