@@ -26,25 +26,25 @@
 - **Reviewer:** Rafliza + Affan
 - **Deskripsi pekerjaan:**
 
-  - [ ] Buat GitHub Actions untuk install deterministik dengan lockfile, lint, typecheck, Vitest, Supabase CLI/pgTAP job, dan build.
-  - [ ] Jalankan job yang relevan untuk setiap PR dan branch utama; kegagalan harus memblokir merge.
-  - [ ] Tambahkan pemeriksaan `SUPABASE_SERVICE_ROLE_KEY` tidak memakai prefix `NEXT_PUBLIC_`.
-  - [ ] Tambahkan pemeriksaan graph import agar file client tidak dapat mengimpor `lib/supabase/admin` atau modul `server-only`.
-  - [ ] Tambahkan `CODEOWNERS`: auth/RLS/middleware/cron/notification/service_role memerlukan Affan.
-  - [ ] Tambahkan PR template: REQ terkait, test plan, bukti UI, migrasi, security checklist, risiko rollback.
-  - [ ] Aktifkan secret scanning dan push protection di GitHub (konfigurasi repo dilakukan lewat UI bila API tidak tersedia).
-  - [ ] Tambahkan format/lint script dan cache dependency yang aman.
+  - [x] Buat GitHub Actions untuk install deterministik dengan lockfile, lint, typecheck, Vitest, Supabase CLI/pgTAP job, dan build.
+  - [x] Jalankan job yang relevan untuk setiap PR dan branch utama; kegagalan harus memblokir merge.
+  - [x] Tambahkan pemeriksaan `SUPABASE_SERVICE_ROLE_KEY` tidak memakai prefix `NEXT_PUBLIC_`.
+  - [x] Tambahkan pemeriksaan graph import agar file client tidak dapat mengimpor `lib/supabase/admin` atau modul `server-only`.
+  - [x] Tambahkan `CODEOWNERS`: auth/RLS/middleware/cron/notification/service_role memerlukan Affan.
+  - [x] Tambahkan PR template: REQ terkait, test plan, bukti UI, migrasi, security checklist, risiko rollback.
+  - [x] Aktifkan secret scanning dan push protection di GitHub (konfigurasi repo dilakukan lewat UI bila API tidak tersedia).
+  - [x] Tambahkan format/lint script dan cache dependency yang aman.
 
   **Tes:** PR percobaan yang sengaja melanggar lint/typecheck/client import harus gagal; PR normal harus hijau.
 
 - **Definition of Done:**
-  - [ ] merge tidak dapat dilakukan saat CI gagal.
-  - [ ] CI hijau (lint, typecheck, vitest; pgTAP bila menyentuh DB, build).
-  - [ ] Tes untuk logika baru; tidak ada secret atau data asli di repo.
-  - [ ] Direview pasangan (dan Affan bila menyentuh auth/RLS/cron/service_role).
+  - [x] merge tidak dapat dilakukan saat CI gagal.
+  - [x] CI hijau (lint, typecheck, vitest; pgTAP bila menyentuh DB, build).
+  - [x] Tes untuk logika baru; tidak ada secret atau data asli di repo.
+  - [x] Direview pasangan (dan Affan bila menyentuh auth/RLS/cron/service_role).
 - **Dependensi:** —
 
-- **Status:** `[ ] Belum mulai  [ ] Berjalan  [ ] Di-review  [ ] Selesai`
+- **Status:** `[ ] Belum mulai  [ ] Berjalan  [ ] Di-review  [x] Selesai`
 
 ### `S1-YAZ-2` — Preview deploy, domain, email domain, dan cron skeleton (⚪ pendukung)
 - **PR / tanggal review:** PR-2, Selasa, 29 Desember 2026
