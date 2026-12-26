@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -21,12 +20,13 @@ export default function RootLayout({
         {children}
         <Toaster
           position="top-right"
-          expand={true}   
+          expand={true}
           visibleToasts={4}
           gap={8}
           theme="light"
           toastOptions={{
-            className:"!bg-white !text-slate-900 !border !border-slate-200 !shadow-lg !opacity-100 font-medium",
+            className:
+              "!bg-white !text-slate-900 !border !border-slate-200 !shadow-lg !opacity-100 font-medium",
             descriptionClassName: "!text-slate-500",
           }}
         />

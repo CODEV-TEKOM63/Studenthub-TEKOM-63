@@ -7,12 +7,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -70,13 +65,16 @@ export default function UiShowcasePage() {
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">/ui Showcase</h1>
         <p className="text-sm text-muted-foreground">
-          State disabled, loading, error, focus ring, tap target 44×44px, Dialog, dan Sonner.
+          State disabled, loading, error, focus ring, tap target 44×44px,
+          Dialog, dan Sonner.
         </p>
       </header>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Button &amp; Badge</CardTitle>
+          <CardTitle className="text-base font-semibold">
+            Button &amp; Badge
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
