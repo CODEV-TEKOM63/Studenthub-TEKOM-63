@@ -57,10 +57,7 @@ describe("server/client security boundaries", () => {
     const [allowedResult] = await eslint.lintText(
       'import { createClient } from "@/lib/supabase/client";\nexport const x = createClient;\n',
       {
-        filePath: path.join(
-          APP_ROOT,
-          "src/components/features/SafeClient.tsx",
-        ),
+        filePath: path.join(APP_ROOT, "src/components/features/SafeClient.tsx"),
       },
     );
     const allowedBoundaryErrors = allowedResult.messages.filter(
