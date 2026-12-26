@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -34,32 +35,61 @@ jobs:
         working-directory: studenthub_apps
         run: npm ci
 
-  
+      # --------------------------------------------------
+      # SECURITY CHECKS
+      # --------------------------------------------------
+
       - name: Security - variabel NEXT_PUBLIC_ tidak boleh berisi SERVICE
+        shell: bash
         run: |
-          if git grep -n -E "NEXT_PUBLIC_[A-Z_]*SERVICE" -- . ':!.github'; then
-            echo "::error::Variabel NEXT_PUBLIC_ tidak boleh berisi kata SERVICE (service role key bisa bocor ke browser)!"
+          # env.ts dan env.test.ts sengaja menyebut nama
+          # NEXT_PUBLIC_*SERVICE* untuk validasi keamanan.
+          # Keduanya bukan deklarasi atau kebocoran credential.
+          if git grep -n -I -E 'NEXT_PUBLIC_[A-Z0-9_]*SERVICE[A-Z0-9_]*' \
+            -- . \
+            ':!.github' \
+            ':!studenthub_apps/src/lib/env.ts' \
+            ':!studenthub_apps/tests/unit/env.test.ts'; then
+            echo "::error::Ditemukan referensi NEXT_PUBLIC_*SERVICE* di luar file validasi dan test yang diizinkan."
+            echo "::error::SERVICE_ROLE_KEY tidak boleh diekspos melalui environment variable NEXT_PUBLIC_."
             exit 1
           fi
+
+          echo "Security check passed: tidak ditemukan referensi NEXT_PUBLIC_*SERVICE* yang tidak diizinkan."
 
       - name: Security - file .env asli tidak boleh di-commit
+        shell: bash
         run: |
-          if git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v -E '\.env\.example$'; then
-            echo "::error::File .env (selain .env.example) tidak boleh masuk repository!"
+          ENV_FILES=$(git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v -E '(^|/)\.env\.example$' || true)
+
+          if [ -n "$ENV_FILES" ]; then
+            echo "::error::File .env asli tidak boleh masuk repository!"
+            printf '%s\n' "$ENV_FILES"
             exit 1
           fi
 
+          echo "Security check passed: tidak ditemukan file .env asli."
+
       - name: Security - client component tidak boleh mengimpor modul server
+        shell: bash
         run: |
           CLIENT_FILES=$(git grep -l -E "^['\"]use client['\"]" -- studenthub_apps | grep -E '\.(ts|tsx)$' || true)
+
           if [ -z "$CLIENT_FILES" ]; then
             echo "Tidak ada file client ditemukan."
             exit 0
           fi
-          if echo "$CLIENT_FILES" | xargs git grep -n -E "lib/supabase/admin|server-only" --; then
+
+          if echo "$CLIENT_FILES" | xargs -r git grep -n -E "lib/supabase/admin|server-only" --; then
             echo "::error::Komponen klien ('use client') dilarang mengimpor lib/supabase/admin atau modul server-only!"
             exit 1
           fi
+
+          echo "Security check passed: tidak ditemukan import modul server pada client component."
+
+      # --------------------------------------------------
+      # QUALITY CHECKS
+      # --------------------------------------------------
 
       - name: Lint
         working-directory: studenthub_apps
@@ -92,22 +122,31 @@ jobs:
           EMAIL_PROVIDER: memory
           CRON_SECRET: placeholder-cron-secret
 
- 
+  # ----------------------------------------------------
+  # DATABASE TEST DETECTION
+  # ----------------------------------------------------
+
   pgtap-detect:
     runs-on: ubuntu-latest
     outputs:
       has_supabase: ${{ steps.check.outputs.has_supabase }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - id: check
+        name: Detect Supabase configuration
         run: |
           if [ -f studenthub_apps/supabase/config.toml ]; then
             echo "has_supabase=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_supabase=false" >> "$GITHUB_OUTPUT"
           fi
+
+  # ----------------------------------------------------
+  # DATABASE TESTS
+  # ----------------------------------------------------
 
   pgtap:
     name: pgTAP (database tests)
@@ -127,7 +166,7 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest 
+          version: latest
 
       - name: Start Supabase local
         run: supabase start
