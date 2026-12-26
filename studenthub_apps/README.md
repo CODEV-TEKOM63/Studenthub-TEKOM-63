@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudentHub Apps
+
+Next.js App Router + TypeScript (`strict: true`) application for StudentHub TEKOM 63.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev       # Start local dev server
+npm run lint      # Run ESLint (including server/client import boundaries)
+npm run typecheck # Run TypeScript strict typecheck
+npm run test      # Run Vitest unit tests
+npm run build     # Build production bundle
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Folder Structure (Design §2)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+studenthub_apps/
+├─ src/
+│  ├─ app/                # Next.js App Router pages, layouts, Route Handlers
+│  ├─ components/
+│  │  ├─ ui/              # Base UI kit components
+│  │  └─ features/        # Feature components (client-safe; Server Actions via props)
+│  ├─ lib/
+│  │  ├─ env.ts           # Runtime env validation (public vs private guard)
+│  │  └─ supabase/
+│  │     ├─ client.ts     # createBrowserClient (anon key only)
+│  │     ├─ server.ts     # createServerClient + middleware cookie refresh adapter
+│  │     └─ admin.ts      # server-only createAdminClient (service_role)
+│  └─ types/
+│     └─ database.ts      # Generated Supabase database types
+├─ supabase/              # Database migrations & seed
+├─ tests/                 # Unit, RLS, and E2E tests
+└─ scripts/               # Standalone CLI scripts (e.g. bootstrap-admin.ts)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Server / Client Boundary & `service_role` Allowlist
 
-## Learn More
+- Every module under `src/lib/**` that imports or uses `createAdminClient()` **must** start with `import "server-only";`.
+- `SUPABASE_SERVICE_ROLE_KEY` and other private secrets **must never** use the `NEXT_PUBLIC_` prefix. `src/lib/env.ts` fails fast on invalid or exposed private env variables.
+- ESLint (`eslint.config.mjs`) enforces `no-restricted-imports` and `no-restricted-syntax` so `src/components/**` cannot statically or dynamically import `lib/supabase/admin`, `lib/auth/**`, `lib/notifications/**`, or `src/app/**`.
 
-To learn more about Next.js, take a look at the following resources:
+### Explicit `service_role` Caller Allowlist
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Per `docs/Design/Design.md §2`, `createAdminClient()` (`src/lib/supabase/admin.ts`) may **only** be called from:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. `scripts/bootstrap-admin.ts` (standalone Node CLI, never imported by app code)
+2. `src/lib/auth/activation.ts`
+3. `src/lib/auth/login.ts`
+4. `src/lib/auth/rate-limit.ts`
+5. `src/lib/auth/password.ts`
+6. `src/lib/auth/admin.ts`
+7. `src/lib/notifications/dispatcher.ts`
+8. `src/lib/notifications/email.ts`
+9. `src/lib/notifications/telegram.ts`
+10. Route Handlers `/api/cron/reminders` and `/api/telegram/webhook` — **only** through the allowlisted `src/lib/notifications/**` modules above.
 
-## Deploy on Vercel
+It is **forbidden** in UI components, `middleware.ts`, general Server Components, user pages (`src/app/(user)/**`), public pages (`src/app/(public)/**`), and `src/lib/metrics/activity.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Generating Database Types
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Do not hand-author table types in `src/types/database.ts`. Once migrations are available in `supabase/migrations/`, regenerate types with the Supabase CLI:
+
+```bash
+npx supabase gen types typescript --local > src/types/database.ts
+```
