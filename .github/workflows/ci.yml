@@ -1,0 +1,140 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Security, Test & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studenthub_apps/package-lock.json
+
+      - name: Install dependencies (deterministic)
+        working-directory: studenthub_apps
+        run: npm ci
+
+  
+      - name: Security - variabel NEXT_PUBLIC_ tidak boleh berisi SERVICE
+        run: |
+          if git grep -n -E "NEXT_PUBLIC_[A-Z_]*SERVICE" -- . ':!.github'; then
+            echo "::error::Variabel NEXT_PUBLIC_ tidak boleh berisi kata SERVICE (service role key bisa bocor ke browser)!"
+            exit 1
+          fi
+
+      - name: Security - file .env asli tidak boleh di-commit
+        run: |
+          if git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v -E '\.env\.example$'; then
+            echo "::error::File .env (selain .env.example) tidak boleh masuk repository!"
+            exit 1
+          fi
+
+      - name: Security - client component tidak boleh mengimpor modul server
+        run: |
+          CLIENT_FILES=$(git grep -l -E "^['\"]use client['\"]" -- studenthub_apps | grep -E '\.(ts|tsx)$' || true)
+          if [ -z "$CLIENT_FILES" ]; then
+            echo "Tidak ada file client ditemukan."
+            exit 0
+          fi
+          if echo "$CLIENT_FILES" | xargs git grep -n -E "lib/supabase/admin|server-only" --; then
+            echo "::error::Komponen klien ('use client') dilarang mengimpor lib/supabase/admin atau modul server-only!"
+            exit 1
+          fi
+
+      - name: Lint
+        working-directory: studenthub_apps
+        run: npm run lint
+
+      - name: Format check
+        working-directory: studenthub_apps
+        run: npm run format:check
+
+      - name: Typecheck
+        working-directory: studenthub_apps
+        run: npx tsc --noEmit
+
+      - name: Run Vitest
+        working-directory: studenthub_apps
+        run: |
+          if node -e "const pkg = require('./package.json'); process.exit(pkg.scripts && pkg.scripts.test ? 0 : 1)"; then
+            npm test -- --run
+          else
+            echo "Script 'test' (Vitest) belum dikonfigurasi, dilewati sementara."
+          fi
+
+      - name: Build Next.js
+        working-directory: studenthub_apps
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: placeholder-service-role-key
+          EMAIL_PROVIDER: memory
+          CRON_SECRET: placeholder-cron-secret
+
+ 
+  pgtap-detect:
+    runs-on: ubuntu-latest
+    outputs:
+      has_supabase: ${{ steps.check.outputs.has_supabase }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - id: check
+        run: |
+          if [ -f studenthub_apps/supabase/config.toml ]; then
+            echo "has_supabase=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_supabase=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  pgtap:
+    name: pgTAP (database tests)
+    needs: pgtap-detect
+    if: needs.pgtap-detect.outputs.has_supabase == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: studenthub_apps
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest 
+
+      - name: Start Supabase local
+        run: supabase start
+
+      - name: Run pgTAP tests
+        run: supabase test db
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop --no-backup
