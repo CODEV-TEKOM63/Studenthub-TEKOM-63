@@ -1,8 +1,5 @@
 export type AccountStatus =
-  | "registered"
-  | "password_sent"
-  | "verified"
-  | "disabled";
+  "registered" | "password_sent" | "verified" | "disabled";
 
 export type RestorableAccountStatus = Exclude<AccountStatus, "disabled">;
 

@@ -38,7 +38,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
   const [entries, setEntries] = useState<RosterEntry[]>(initialEntries);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<AccountStatus | "all">(
-    "all"
+    "all",
   );
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -177,8 +177,8 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
                 full_name: data.full_name,
                 ipb_email: data.ipb_email,
               }
-            : item
-        )
+            : item,
+        ),
       );
       setFeedback({
         tone: "success",
@@ -191,7 +191,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
 
   function handleConfirmAction(
     action: RosterConfirmAction,
-    target: RosterEntry
+    target: RosterEntry,
   ) {
     const now = new Date();
     const nowIso = now.toISOString();
@@ -216,8 +216,8 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
                 password_sent_at: nowIso,
                 password_expires_at: expiresIso,
               }
-            : item
-        )
+            : item,
+        ),
       );
       setFeedback({
         tone: "success",
@@ -238,8 +238,8 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
                 status_before_disabled: previousStatus,
                 status: "disabled",
               }
-            : item
-        )
+            : item,
+        ),
       );
       setFeedback({
         tone: "success",
@@ -264,8 +264,8 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
                 status: restoredStatus,
                 status_before_disabled: null,
               }
-            : item
-        )
+            : item,
+        ),
       );
       setFeedback({
         tone: "success",
@@ -278,7 +278,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
 
   function handleConfirmImport(
     validRows: RosterCsvPreviewRow[],
-    summary: { valid: number; invalid: number }
+    summary: { valid: number; invalid: number },
   ) {
     const now = new Date().toISOString();
     const newEntries: RosterEntry[] = validRows.map((row, idx) => ({

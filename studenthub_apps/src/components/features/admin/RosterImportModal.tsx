@@ -14,7 +14,7 @@ interface RosterImportModalProps {
   onClose: () => void;
   onConfirmImport: (
     validRows: RosterCsvPreviewRow[],
-    summary: { valid: number; invalid: number }
+    summary: { valid: number; invalid: number },
   ) => void;
 }
 
@@ -55,7 +55,9 @@ export function RosterImportModal({
       if (readTokenRef.current !== currentToken) return;
       if (typeof reader.result !== "string") {
         setPreview(null);
-        setReadError("Gagal membaca isi file CSV. Pastikan file berbentuk teks UTF-8.");
+        setReadError(
+          "Gagal membaca isi file CSV. Pastikan file berbentuk teks UTF-8.",
+        );
         return;
       }
       const result = parseRosterCsv(reader.result, existingEntries);
@@ -65,7 +67,7 @@ export function RosterImportModal({
       if (readTokenRef.current !== currentToken) return;
       setPreview(null);
       setReadError(
-        `Gagal membaca file "${file.name}". Silakan pilih ulang file CSV yang valid.`
+        `Gagal membaca file "${file.name}". Silakan pilih ulang file CSV yang valid.`,
       );
     };
     reader.readAsText(file, "UTF-8");
@@ -297,7 +299,9 @@ export function RosterImportModal({
           <button
             type="button"
             onClick={handleCommit}
-            disabled={Boolean(readError) || !preview || preview.summary.valid === 0}
+            disabled={
+              Boolean(readError) || !preview || preview.summary.valid === 0
+            }
             className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700"
           >
             Impor {preview?.summary.valid ?? 0} Baris Valid

@@ -57,15 +57,15 @@ export function RosterFormModal({
       ? initialEntry.status_before_disabled
         ? `Nonaktif (sebelumnya: ${initialEntry.status_before_disabled})`
         : "Nonaktif"
-      : initialEntry?.status ?? "";
+      : (initialEntry?.status ?? "");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const effectiveEmail = emailLocked
-      ? initialEntry?.ipb_email ?? ipbEmail
+      ? (initialEntry?.ipb_email ?? ipbEmail)
       : ipbEmail;
-    const effectiveNim = nimLocked ? initialEntry?.nim ?? nim : nim;
+    const effectiveNim = nimLocked ? (initialEntry?.nim ?? nim) : nim;
 
     const result = validateRosterInput(
       {
@@ -74,7 +74,7 @@ export function RosterFormModal({
         ipb_email: effectiveEmail,
       },
       existingEntries,
-      isEdit && initialEntry ? { excludeId: initialEntry.id } : undefined
+      isEdit && initialEntry ? { excludeId: initialEntry.id } : undefined,
     );
 
     if (!result.valid) {

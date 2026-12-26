@@ -32,7 +32,7 @@ export function normalizeEmail(raw: string): string {
 export function validateRosterInput(
   input: RosterFormInput,
   existingEntries: Pick<RosterEntry, "id" | "nim" | "ipb_email">[],
-  options?: { excludeId?: string }
+  options?: { excludeId?: string },
 ): {
   valid: boolean;
   normalized: RosterFormInput;
@@ -163,7 +163,7 @@ const EMAIL_HEADERS = new Set(["ipb_email", "email", "email_ipb"]);
  */
 export function parseRosterCsv(
   csvText: string,
-  existingEntries: Pick<RosterEntry, "nim" | "ipb_email">[]
+  existingEntries: Pick<RosterEntry, "nim" | "ipb_email">[],
 ): RosterCsvParseResult {
   const cleaned = csvText.replace(/^\uFEFF/, "");
   const rawLines = cleaned.split(/\r?\n/);
@@ -197,7 +197,7 @@ export function parseRosterCsv(
     };
   }
   const headers = parsedHeader.fields.map((h) =>
-    h.trim().toLowerCase().replace(/\s+/g, "_")
+    h.trim().toLowerCase().replace(/\s+/g, "_"),
   );
 
   const nimIdx = headers.findIndex((h) => NIM_HEADERS.has(h));
@@ -228,7 +228,7 @@ export function parseRosterCsv(
 
   const existingNims = new Set(existingEntries.map((e) => normalizeNim(e.nim)));
   const existingEmails = new Set(
-    existingEntries.map((e) => normalizeEmail(e.ipb_email))
+    existingEntries.map((e) => normalizeEmail(e.ipb_email)),
   );
   const seenCsvNims = new Set<string>();
   const seenCsvEmails = new Set<string>();

@@ -18,7 +18,7 @@ const FOCUSABLE_SELECTOR = [
 export function useDialogFocusTrap(
   containerRef: RefObject<HTMLElement | null>,
   onClose: () => void,
-  initialFocusRef?: RefObject<HTMLElement | null>
+  initialFocusRef?: RefObject<HTMLElement | null>,
 ) {
   const onCloseRef = useRef(onClose);
 
@@ -33,7 +33,7 @@ export function useDialogFocusTrap(
     function getFocusableElements(): HTMLElement[] {
       if (!container) return [];
       return Array.from(
-        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
       ).filter((el) => el.offsetParent !== null);
     }
 
