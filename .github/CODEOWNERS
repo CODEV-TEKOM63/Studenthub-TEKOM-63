@@ -1,0 +1,15 @@
+# Default reviewers: konfigurasi CI/CD dan env
+/.github/                                   @vannWithF @Codev-TEK63
+/studenthub_apps/.env.example               @vannWithF @Codev-TEK63
+
+# Wajib review Affan: auth, RLS, cron, notifikasi, service_role
+/studenthub_apps/middleware.ts              @vannWithF
+/studenthub_apps/lib/supabase/              @vannWithF
+/studenthub_apps/**/*auth*                  @vannWithF
+/studenthub_apps/**/*cron*                  @vannWithF
+/studenthub_apps/**/*notification*          @vannWithF
+/studenthub_apps/**/*service_role*          @vannWithF
+/studenthub_apps/app/api/telegram/          @vannWithF
+/studenthub_apps/vercel.json                @vannWithF
+/studenthub_apps/scripts/                   @vannWithF
+/studenthub_apps/supabase/                  @vannWithF
