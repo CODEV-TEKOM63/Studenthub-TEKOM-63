@@ -1,32 +1,44 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: "--font-sans",
 });
 
 export const metadata: Metadata = {
-  title: { default: "StudentHub", template: "%s | StudentHub" },
+  title: {
+    default: "StudentHub",
+    template: "%s | StudentHub",
+  },
   description: "Portal informasi dan tugas mahasiswa.",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: ReactNode }>) {
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
-    <html
-      lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="id" className={inter.variable}>
+      <body className="min-h-full flex flex-col font-sans antialiased bg-background text-foreground">
+        {children}
+        <Toaster
+          position="top-right"
+          expand={true}
+          visibleToasts={4}
+          gap={8}
+          theme="light"
+          toastOptions={{
+            className:
+              "!bg-white !text-slate-900 !border !border-slate-200 !shadow-lg !opacity-100 font-medium",
+            descriptionClassName: "!text-slate-500",
+          }}
+        />
+      </body>
     </html>
   );
 }
