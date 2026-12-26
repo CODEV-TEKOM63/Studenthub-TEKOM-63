@@ -230,3 +230,89 @@ Status: rencana, belum diimplementasikan atau dijalankan sebagai tes Vitest. Pri
 - Test komponen dalam container dengan teks judul, nama course, URL panjang → semua teks tetap dapat diakses. Verifikasi fokus, target 44 × 44 px, tidak ada scroll horizontal, label status terlambat aktual dan layout 360/768/1280 px lewat browser nyata. DOM simulator tidak menghitung layout atau Tailwind secara andal. Uji reduced motion, mode gelap, screen reader, dan kesesuaian feedback saat parent mereset state. Tambahan tahun baru: `now=2026-12-31T12:00:00+07:00`, deadline `2026-12-31T17:00:00Z` → tomorrow.
 - Dependency usulan untuk diselaraskan dengan konfigurasi tim: Vitest dan environment DOM seperti jsdom; React Testing Library dan user-event untuk render/interaksi; jest-dom opsional untuk matcher aksesibilitas. React, React DOM, TypeScript sudah tersedia. Alias `@/*` harus diresolusikan dalam runner sesuai konfigurasi tim. Pilih lokasi, versi dan setup setelah tooling tim tersedia; browser runner diperlukan untuk geometri dan CSS nyata.
 - Blocker: Vitest, environment DOM dan konfigurasi tes tim belum tersedia pada pemeriksaan package.json. UI kit Azzam belum tersedia. Jangan menganggap assertion Node/Chrome terdahulu sebagai hasil Vitest. Preview lokal tetap di luar PR.
+
+### Tahap 16.7.1 — Unit test grouping dan sorting (BLOCKED)
+
+- Pada HEAD `0624f0d`, dibuat `studenthub_apps/lib/utils/group-tasks.test.ts` dengan 11 skenario deterministis. Input memakai fixture lokal dan waktu tetap. Cakupan meliputi urutan empat seksi, daftar kosong, status selesai, deadline, ID seri, perubahan completion, input beku, batas WIB, tahun baru, dan RangeError dari groupTasks.
+- REQ-18 dan Task-Rasya menetapkan empat seksi, prioritas belum selesai lalu deadline, serta batas tujuh hari. ID menaik saat seri dan retensi empat kelompok kosong mengikuti kontrak utilitas. H−7 kalender WIB inklusif masih menunggu konfirmasi PM (Asumsi 11, C6). Prioritas overdue untuk tugas H0 yang sudah lewat mengikuti keputusan sementara di atas.
+- `npm test -- --run lib/utils/group-tasks.test.ts` dari `studenthub_apps` terkena spawn EPERM. Setelah izin tambahan, Vitest 5.1.2 gagal mengumpulkan suite karena alias `@/components/features/tasks/fixtures` tidak teresolusi. Satu file gagal dimuat, nol tes dieksekusi. Pemeriksaan lanjutan ditunda sesuai instruksi berhenti saat alias bermasalah.
+- Koordinasikan resolusi alias dengan Yazka atau persetujuan import relatif pada tes. Konfigurasi bersama tetap dikelola tim. Setelah blocker teratasi, jalankan ulang tes terarah, suite penuh, Prettier, lint, typecheck, dan diff check.
+
+### Tahap 16.7.1a — Resolusi import Vitest (PASS)
+
+- Branch `s1-ras-1-task-card-group`, HEAD `0624f0d`. Di `lib/utils/group-tasks.test.ts`, import fixture dan tipe presentasional memakai `../../components/features/tasks/`. Alias produksi di `group-tasks.ts` hanya untuk tipe yang dihapus saat transformasi. Import runtime `./task-timestamp` dan import tipe fixture `./presentation` sudah relatif. Blocker alias tahap 16.7.1 teratasi untuk suite ini.
+- Dari `studenthub_apps`, worker awal terkena `spawn EPERM`. Dengan izin tambahan, `npm test -- --run lib/utils/group-tasks.test.ts` lulus 11/11. `npm test -- --run` lulus 12/12 dalam dua file termasuk sanity. Semua assertion dan ekspektasi dipertahankan.
+- Prettier awal meminta format. Setelah `npx --no-install prettier --write lib/utils/group-tasks.test.ts`, kedua perintah Vitest diulang dan lulus. `npx --no-install prettier --check lib/utils/group-tasks.test.ts`, `npm run lint`, `npx --no-install tsc --noEmit` dan `git diff --check` lulus. Git memperingatkan konversi LF ke CRLF pada AGENTS.md. File tes masih untracked sehingga diff biasa hanya memeriksa AGENTS.md.
+
+### Tahap 16.7.2 — Validasi timestamp dengan Vitest (PASS)
+
+- Di branch `s1-ras-1-task-card-group` pada HEAD `0624f0d`, ditambahkan `studenthub_apps/lib/utils/task-timestamp.test.ts` dengan import relatif `./task-timestamp`. Ekspektasi memakai epoch tetap dan `Date.UTC`, termasuk kesetaraan WIB/Z, offset positif dan negatif, pergantian kalender, tahun kabisat, pecahan detik, dan batas waktu.
+- Dari `studenthub_apps`, percobaan awal terhambat `spawn EPERM`. Setelah izin worker tambahan, `npm test -- --run lib/utils/task-timestamp.test.ts` lulus 34/34. Sebanyak 12 kasus valid dan 22 kasus invalid sesuai kontrak. Setiap input invalid memicu `RangeError` dengan nama field. `npm test -- --run` lulus 46/46 di tiga file, termasuk grouping 11/11 dan sanity 1/1.
+- `npx --no-install prettier --check lib/utils/task-timestamp.test.ts`, `npm run lint`, `npx --no-install tsc --noEmit` dan `git diff --check` lulus. Peringatan LF ke CRLF untuk AGENTS.md. Kedua file tes masih untracked sehingga diff biasa hanya mencakup AGENTS.md. Blocker aktif nihil.
+
+### Tahap 16.7.3 — Component test TaskCard (BLOCKED)
+
+- Branch `s1-ras-1-task-card-group`, HEAD `0624f0d`. Dibuat `studenthub_apps/components/features/tasks/TaskCard.test.tsx` dengan jsdom, React Testing Library, cleanup eksplisit, vi.fn, fireEvent dan import lokal relatif. Cakupan meliputi informasi tugas, tenggat WIB dan fallback, aksi terkontrol, feedback, keamanan URL dan aksesibilitas. Tampilan terlambat mengikuti konteks kelompok melalui CSS. Pending memakai disabled dan role status.
+- Dari `studenthub_apps`, `npm test -- --run components/features/tasks/TaskCard.test.tsx` awalnya terkena `spawn EPERM`. Dengan izin tambahan, Vitest 5.1.2 memulai worker tetapi gagal memuat import runtime `@/lib/utils/task-timestamp` di `components/features/tasks/TaskCard.tsx:4:31`. Validator tersedia di `lib/utils/task-timestamp.ts`. Satu suite gagal dimuat, nol tes dieksekusi.
+- Sesuai instruksi berhenti saat alias produksi gagal, suite penuh, Prettier, lint, typecheck dan diff check ditunda. Baseline 46/46 berasal dari tahap 16.7.2. Resolusi alias runtime perlu dikoordinasikan dengan Yazka.
+
+### Tahap 16.7.3a — Resolusi import runtime TaskCard (PASS)
+
+- Branch `s1-ras-1-task-card-group`, HEAD `0624f0d`. Satu baris import parseTimestamp di TaskCard.tsx berubah dari `@/lib/utils/task-timestamp` ke `../../../lib/utils/task-timestamp`. Pemetaan tsconfig dan Resolve-Path mengonfirmasi keduanya menuju `studenthub_apps/lib/utils/task-timestamp.ts`.
+- Dari `studenthub_apps`, setelah spawn EPERM diatasi dengan izin worker tambahan, `npm test -- --run components/features/tasks/TaskCard.test.tsx` lulus 17/17 (render 6, interaksi 5, keamanan tautan 4, aksesibilitas 2). `npm test -- --run` lulus 63/63 di empat file, termasuk grouping 11, timestamp 34 dan sanity 1.
+- Prettier awal meminta format. Setelah format khusus TaskCard.test.tsx, kedua suite diulang dengan hasil sama. `npx --no-install prettier --check components/features/tasks/TaskCard.test.tsx`, `npm run lint`, `npx --no-install tsc --noEmit` dan `git diff --check` lulus. Git memberi peringatan LF ke CRLF pada AGENTS.md dan TaskCard.tsx. Ketiga file tes masih untracked. Blocker alias TaskCard teratasi.
+
+### Tahap 16.7.4 — Component test TaskGroup (PASS)
+
+- Branch `s1-ras-1-task-card-group`, HEAD `0624f0d`. Ditambahkan `studenthub_apps/components/features/tasks/TaskGroup.test.tsx` dengan jsdom, React Testing Library, cleanup per tes dan TaskCard asli. Import runtime lokal relatif berhasil. Fixture T1–T7 memakai TASK_FIXTURE_NOW. Tes memeriksa urutan hasil groupTasks dan urutan input terbalik secara terpisah.
+- Worker awal terkena spawn EPERM dan berjalan setelah izin tambahan. Lima assertion nama aksesibel awal gagal karena jsdom merapatkan angka dan teks heading. Matcher kini menerima variasi spasi dengan label, hitungan dan kata tugas tetap wajib. Penanda keterlambatan diperiksa lewat data-overdue pada section.
+- Setelah format khusus TaskGroup.test.tsx, dari `studenthub_apps` tes terarah lulus 14/14 (kelompok 4, tugas 3, kosong 1, interaksi 5, aksesibilitas 1). Suite penuh lulus 77/77 dalam 5 file termasuk 63 tes regresi. Prettier check, lint, typecheck dan git diff --check lulus. Git memperingatkan LF ke CRLF pada AGENTS.md dan TaskCard.tsx. File tes untracked berada di luar diff biasa. Blocker aktif nihil.
+
+### Tahap 16.7.5 — Component test TaskListState (PASS)
+
+- Branch `s1-ras-1-task-card-group`, HEAD `0624f0d`. File baru `studenthub_apps/components/features/tasks/TaskListState.test.tsx` memakai jsdom, React Testing Library, import relatif, cleanup eksplisit dan callback retry lokal. Enam tes mencakup loading, error dengan satu callback per klik, empty REQ-18, serta transisi loading → error, error → loading dan loading → empty lewat rerender.
+- Loading dan empty memakai role status, skeleton dekoratif memakai aria-hidden, dan error memakai role alert dengan tombol bernama Coba Lagi. Pemeriksaan DOM tidak menemukan masalah aksesibilitas pada cakupan tersebut. Pengumuman aktual pembaca layar memerlukan pemeriksaan terpisah.
+- Dari `studenthub_apps`, spawn EPERM teratasi dengan izin worker tambahan. Prettier awal meminta format khusus file baru. Setelah format, `npm test -- --run components/features/tasks/TaskListState.test.tsx` lulus 6/6 dan `npm test -- --run` lulus 83/83 dalam enam file, termasuk 77 tes sebelumnya. Prettier check file baru, lint, typecheck dan git diff --check lulus. Git memperingatkan LF ke CRLF pada AGENTS.md dan TaskCard.tsx. Diff biasa hanya mencakup file terlacak. Blocker aktif nihil.
+
+### Tahap 16.7.6 — Regresi dan pemeriksaan kualitas S1-RAS-1 (PARTIAL)
+
+- Branch `s1-ras-1-task-card-group`, HEAD `0624f0d`, pembanding lokal `origin/main` 4f5394c. Hanya bagian ini ditambahkan pada tahap QA. Bukti browser di tabel berasal dari catatan preview dan tahap 15.5. Tahap ini memakai pemeriksaan statis, Node, Vitest dan jsdom.
+- Di `studenthub_apps`, `npm test -- --run --reporter=verbose` lulus setelah izin worker tambahan untuk spawn EPERM. Vitest 5.1.2 menjalankan 6/6 file, 83 lulus, 0 gagal, 0 skip/todo. S1-RAS-1 mencakup 82 tes (grouping 11, timestamp 34, TaskCard 17, TaskGroup 14, TaskListState 6). Sanity 1 hanya memeriksa runner.
+- `npm run lint` dan `npx --no-install tsc --noEmit` lulus. `npm run build` awal gagal mengunduh Geist dan Geist Mono dari Google Fonts di layout. Setelah izin jaringan tambahan, build lulus dan menghasilkan lima halaman statis termasuk `/rasya-preview`.
+- `npm run format:check` gagal, exit 1 pada 20 file. Workflow CI menjalankan pemeriksaan ini sebelum typecheck, Vitest dan build. Tujuh file implementasi terdampak di components/features/tasks (TaskCard.tsx, TaskGroup.tsx, TaskListState.tsx, presentation.ts, fixtures.ts) dan lib/utils (group-tasks.ts, task-timestamp.ts), ditambah app/rasya-preview/page.tsx sementara. Dua belas file bersama meliputi AGENTS.md aplikasi, app/globals.css, app/layout.tsx, app/page.tsx, eslint.config.mjs, lib/utils/sanity.test.ts, next.config.ts, package-lock.json, package.json, README.md, tsconfig.json, vitest.config.mts. Kelima tes fitur lolos pemeriksaan format.
+
+**Matriks cakupan S1-RAS-1** — Acuan Task-Rasya, REQ-15/16/18/19, REQ-53 dan REQ-57. Kolom Chrome merujuk hasil terdokumentasi. Tanda — berarti bukti spesifik belum tercatat.
+
+| Kriteria | Implementasi | Bukti Vitest | Chrome terdahulu | Perlu diperiksa |
+|---|---|---|---|---|
+| Judul | Ya, h3 | TaskCard T2 dan urutan artikel TaskGroup | Urutan T1–T7 | Judul panjang secara visual |
+| Kode/nama mata kuliah | Ya | TaskCard T2 memeriksa kedua nilai | Teks panjang, umum | Kode panjang dan nama multibaris |
+| Deadline | Ya, WIB dan fallback | TaskCard T1, UTC lintas hari, input invalid dan 34 tes parser | — | Format lokal lintas browser |
+| Tautan | Ya | TaskCard filter, deduplikasi, target dan rel | Ukuran dan fokus | Navigasi eksternal aktual |
+| Indikator selesai | Ya, teks dan centang | TaskCard T2/T3, TaskGroup data-overdue | Perubahan completion | Visibilitas label terlambat lewat CSS |
+| Aksi completion | Ya, callback parent lokal | ID, boolean, klik sekali dan rerender | Tandai dan batalkan | Fokus setelah kartu pindah atau hilang |
+| Grouping | Ya, 4 kelompok WIB | T1 / T4,T2,T3 / T5 / T6,T7, batas H±7 dan tahun baru | Urutan awal, T1 keluar | Konfirmasi PM H−7 kalender dan prioritas H0 dengan Rafli |
+| Sorting | Ya, status lalu waktu dan ID | groupTasks urutan seri dan completion, TaskGroup menjaga input | Perubahan urutan T4 | Tinjau data seri dengan reviewer |
+| Loading | Ya | TaskListState status dan skeleton | State daftar | Pengumuman pembaca layar |
+| Error | Ya | Alert, retry sekali dan transisi | Retry dan gagal | Fokus setelah retry |
+| Empty | Ya, global dan per kelompok | Pesan REQ-18, kelompok nol kartu | Empty dan kelompok kosong | Verifikasi parent menyembunyikan semua seksi kosong |
+| Pending | Ya, per ID | Disabled dan isolasi kartu | Pending per ID | Pengumuman aktual |
+| Sukses | Ya, dua arah | Status sesuai hasil parent | Sukses dan pembatalan | Pengumuman ketika kartu keluar |
+| Aksesibilitas | Sebagian terverifikasi | Role, nama, label, status dan alert | Fokus 17 kontrol | Kontras, nama bagian dan pembaca layar |
+| Mobile dan sentuhan | Ya | Geometri memerlukan browser | 360/768/1280 px terang/gelap, teks panjang, tanpa overflow horizontal, target minimal 44 × 44 px | Review manual perangkat sentuh |
+| Reusability | Ya, props dan callback | Render terisolasi dan rerender | Komposisi preview | Validasi pemakaian ulang saat halaman tersedia |
+| Fixture lokal | Ya, T1–T7 | Input tetap, array beku dan waktu eksplisit | Reset fixture | Pastikan preview keluar dari PR |
+
+**Temuan QA**
+
+- Lima suite memakai input tetap, callback lokal dan cleanup eksplisit di ketiga suite React. Tidak ditemukan ketergantungan jam sistem, mock produksi, assertion kosong, tes dinonaktifkan atau duplikasi tanpa tujuan. Overlap grouping dan TaskGroup menguji logika dan penerusan urutan. Matcher heading menerima spasi nol sehingga nama seperti Terlambat1tugas bisa lulus. Periksa pemisahan label dan jumlah di accessibility tree browser. Pemeriksaan skeleton hanya membuktikan adanya elemen aria-hidden. jsdom tidak membuktikan visibilitas Tailwind atau pengumuman aktual. Layout global memakai lang=en sedangkan preview memakai lang=id. Verifikasi bahasa dengan pemilik layout.
+- Review statis komponen, utilitas, fixture, tes dan preview menemukan allowlist protokol HTTP(S), target _blank dan rel noopener noreferrer. Data simulasi lokal. Tidak ditemukan indikasi kredensial, roster nyata, query Supabase, service role, import server-only, atau perubahan konfigurasi bersama. Filter published merupakan prasyarat pemanggil. Jendela tujuh hari masih mengikuti Asumsi 11.
+- Git diff --check working tree, staged dan origin/main...HEAD lulus. Ada peringatan LF ke CRLF untuk AGENTS.md dan TaskCard.tsx. Lima tes untracked diperiksa langsung, tanpa trailing whitespace atau conflict marker dan semua berakhir newline. Staging kosong. Sembilan file tambahan terhadap basis lokal mencakup tujuh file S1, AGENTS.md root dan preview yang sudah tracked. Perubahan lokal sebelum QA berupa AGENTS.md, satu import relatif TaskCard.tsx dan lima tes untracked. CI yang hanya memakai HEAD belum menerima lima tes tersebut.
+- Blocker untuk CI adalah format. Koordinasikan 12 file bersama dengan pemiliknya dan format tujuh file S1 setelah izin. Hapus route preview sebelum PR final, konfirmasi cakupan AGENTS.md, sertakan kelima tes beserta perbaikan import saat penyiapan PR, lalu verifikasi ulang. Review Rafli dan pemeriksaan aksesibilitas manual masih terbuka.
+
+### Tahap 16.7.7 — Format Prettier terbatas (PASS untuk lingkup S1-RAS-1)
+
+- Branch `s1-ras-1-task-card-group`, HEAD `0624f0d`. Status awal sudah memuat AGENTS.md, import relatif TaskCard dan lima tes untracked. Prettier lokal --write hanya pada TaskCard.tsx, TaskGroup.tsx, TaskListState.tsx, fixtures.ts, presentation.ts, group-tasks.ts dan task-timestamp.ts.
+- Diff ditinjau terhadap kondisi awal. Setelah memperhitungkan import relatif `../../../lib/utils/task-timestamp` yang sudah ada, ketujuh file sesuai hasil Prettier atas sumber HEAD. Struktur AST TypeScript dan literal setara setelah normalisasi spasi JSX dan tanda kurung. Hash lima tes dan preview sama sebelum dan sesudah.
+- Dari studenthub_apps, Prettier scoped lulus untuk 7 implementasi dan 5 tes fitur. Vitest dengan izin worker tambahan lulus 83/83 di 6 file. Lint, tsc --noEmit dan git diff --check lulus. Build awal terkena spawn EPERM saat TypeScript. Build ulang dengan izin tambahan lulus, termasuk route sementara /rasya-preview yang perlu dikeluarkan sebelum PR final.
+- Format global masih gagal (exit 1), turun dari 20 ke 13 file. Sisa berupa preview serta 12 file bersama pada daftar QA 16.7.6. Format global masih memblokir CI. Git memperingatkan konversi LF ke CRLF.

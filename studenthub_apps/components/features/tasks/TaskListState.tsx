@@ -1,16 +1,21 @@
-'use client'
+"use client";
 
 export type TaskListStateProps =
-  | { state: 'loading' | 'empty' }
-  | { state: 'error'; onRetry: () => void }
+  { state: "loading" | "empty" } | { state: "error"; onRetry: () => void };
 
-const panel = 'min-w-0 rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100'
+const panel =
+  "min-w-0 rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
 
 export function TaskListState(props: TaskListStateProps) {
-  if (props.state === 'error') {
+  if (props.state === "error") {
     return (
       <div className={`${panel} py-10 text-center`}>
-        <p role="alert" className="mb-4 font-semibold text-rose-800 dark:text-rose-200">Gagal memuat tugas.</p>
+        <p
+          role="alert"
+          className="mb-4 font-semibold text-rose-800 dark:text-rose-200"
+        >
+          Gagal memuat tugas.
+        </p>
         <button
           type="button"
           onClick={() => props.onRetry()}
@@ -19,15 +24,18 @@ export function TaskListState(props: TaskListStateProps) {
           Coba Lagi
         </button>
       </div>
-    )
+    );
   }
 
   return (
     <div role="status" className={panel}>
-      {props.state === 'loading' ? (
+      {props.state === "loading" ? (
         <>
           <p className="text-sm font-medium">Memuat tugas...</p>
-          <div aria-hidden="true" className="mt-4 space-y-3 motion-safe:animate-pulse">
+          <div
+            aria-hidden="true"
+            className="mt-4 space-y-3 motion-safe:animate-pulse"
+          >
             <div className="flex justify-between">
               <div className="h-5 w-1/3 rounded bg-slate-200 dark:bg-slate-700" />
               <div className="h-5 w-1/4 rounded-full bg-slate-200 dark:bg-slate-700" />
@@ -38,8 +46,10 @@ export function TaskListState(props: TaskListStateProps) {
           </div>
         </>
       ) : (
-        <p className="py-8 text-center font-medium">Tidak ada tugas dalam 7 hari ke depan</p>
+        <p className="py-8 text-center font-medium">
+          Tidak ada tugas dalam 7 hari ke depan
+        </p>
       )}
     </div>
-  )
+  );
 }
