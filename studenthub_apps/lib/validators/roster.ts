@@ -19,6 +19,7 @@ export const MSG_NAME_MIN_LENGTH = "Nama lengkap minimal 2 karakter";
 export const MSG_NIM_REQUIRED = "NIM wajib diisi";
 export const MSG_EMAIL_REQUIRED = "Email IPB wajib diisi";
 export const MSG_CSV_UNCLOSED_QUOTE = 'Tanda kutip (") tidak ditutup';
+export const MSG_CSV_MALFORMED_QUOTE = 'Format tanda kutip (") tidak valid';
 
 export function normalizeNim(raw: string): string {
   return raw.trim().toUpperCase();
@@ -90,34 +91,66 @@ export function validateRosterInput(
 }
 
 /**
- * Parse a single CSV line handling double-quoted fields, escaped quotes (""),
- * and reporting unclosed quotes so malformed rows cannot pass validation.
+ * Parse a single CSV line with strict RFC 4180 quote handling:
+ * - Unquoted fields cannot contain double quotes (e.g. Ra"fl"i).
+ * - Quoted fields must end at a comma or end-of-line (e.g. "Uji"Dua is invalid).
+ * - Inside quoted fields, doubled quotes ("") represent a literal quote.
  */
-function parseCsvLine(line: string): { fields: string[]; unclosedQuote: boolean } {
+function parseCsvLine(line: string): {
+  fields: string[];
+  unclosedQuote: boolean;
+  malformedQuote: boolean;
+} {
   const fields: string[] = [];
   let current = "";
   let inQuotes = false;
+  let fieldStartedWithQuote = false;
+  let afterClosingQuote = false;
+  let malformedQuote = false;
 
   for (let i = 0; i < line.length; i += 1) {
     const char = line[i];
 
-    if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i += 1;
+    if (inQuotes) {
+      if (char === '"') {
+        if (line[i + 1] === '"') {
+          current += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+          afterClosingQuote = true;
+        }
       } else {
-        inQuotes = !inQuotes;
+        current += char;
       }
-    } else if (char === "," && !inQuotes) {
+      continue;
+    }
+
+    if (char === ",") {
       fields.push(current);
       current = "";
+      fieldStartedWithQuote = false;
+      afterClosingQuote = false;
+    } else if (afterClosingQuote) {
+      // Unexpected characters after a closing quote before comma/EOL (e.g. "Uji"Dua)
+      malformedQuote = true;
+      current += char;
+    } else if (char === '"') {
+      if (current.length === 0 && !fieldStartedWithQuote) {
+        inQuotes = true;
+        fieldStartedWithQuote = true;
+      } else {
+        // Quote appearing in the middle of an unquoted field (e.g. Ra"fl"i)
+        malformedQuote = true;
+        current += char;
+      }
     } else {
       current += char;
     }
   }
 
   fields.push(current);
-  return { fields, unclosedQuote: inQuotes };
+  return { fields, unclosedQuote: inQuotes, malformedQuote };
 }
 
 const NIM_HEADERS = new Set(["nim"]);
@@ -154,6 +187,13 @@ export function parseRosterCsv(
       rows: [],
       summary: { total: 0, valid: 0, invalid: 0 },
       headerError: `Header CSV tidak valid: ${MSG_CSV_UNCLOSED_QUOTE}.`,
+    };
+  }
+  if (parsedHeader.malformedQuote) {
+    return {
+      rows: [],
+      summary: { total: 0, valid: 0, invalid: 0 },
+      headerError: `Header CSV tidak valid: ${MSG_CSV_MALFORMED_QUOTE}.`,
     };
   }
   const headers = parsedHeader.fields.map((h) =>
@@ -194,7 +234,7 @@ export function parseRosterCsv(
   const seenCsvEmails = new Set<string>();
 
   const rows: RosterCsvPreviewRow[] = dataLines.map(({ line, rowNumber }) => {
-    const { fields: cols, unclosedQuote } = parseCsvLine(line);
+    const { fields: cols, unclosedQuote, malformedQuote } = parseCsvLine(line);
     const rawNim = cols[nimIdx] ?? "";
     const rawName = cols[nameIdx] ?? "";
     const rawEmail = cols[emailIdx] ?? "";
@@ -206,6 +246,8 @@ export function parseRosterCsv(
 
     if (unclosedQuote) {
       errors.push(MSG_CSV_UNCLOSED_QUOTE);
+    } else if (malformedQuote) {
+      errors.push(MSG_CSV_MALFORMED_QUOTE);
     }
 
     if (cols.length < Math.max(nimIdx, nameIdx, emailIdx) + 1) {

@@ -42,6 +42,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
   );
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [formState, setFormState] = useState<{
     open: boolean;
@@ -66,9 +67,14 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
   function restoreFocus() {
     const el = triggerRef.current;
     triggerRef.current = null;
-    if (el && el.isConnected) {
-      requestAnimationFrame(() => el.focus());
-    }
+    // Wait until React commits DOM updates (e.g. row removed by active filter).
+    requestAnimationFrame(() => {
+      if (el && el.isConnected && !el.hasAttribute("disabled")) {
+        el.focus();
+      } else {
+        searchInputRef.current?.focus();
+      }
+    });
   }
 
   const stats = useMemo(() => {
@@ -309,19 +315,21 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
           role={feedback.tone === "error" ? "alert" : "status"}
           className={
             feedback.tone === "error"
-              ? "flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200"
-              : "flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200"
+              ? "flex items-start justify-between gap-2 overflow-hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200"
+              : "flex items-start justify-between gap-2 overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200"
           }
         >
-          <span>{feedback.text}</span>
+          <span className="min-w-0 flex-1 py-2 break-words [overflow-wrap:anywhere]">
+            {feedback.text}
+          </span>
           <button
             type="button"
             onClick={() => setFeedback(null)}
             aria-label="Tutup notifikasi"
             className={
               feedback.tone === "error"
-                ? "rounded p-1 text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-900/60"
-                : "rounded p-1 text-emerald-700 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                ? "inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 dark:text-rose-300 dark:hover:bg-rose-900/60"
+                : "inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-emerald-700 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
             }
           >
             ✕
@@ -377,6 +385,7 @@ export function RosterClient({ initialEntries }: RosterClientProps) {
               Cari NIM atau nama mahasiswa
             </label>
             <input
+              ref={searchInputRef}
               id="roster-search"
               type="search"
               value={searchQuery}
