@@ -15,8 +15,10 @@ export const MSG_DUPLICATE = "NIM atau email sudah terdaftar";
 export const MSG_NIM_FORMAT =
   "NIM harus 11 karakter: 1 huruf kapital diikuti 10 digit angka (contoh: J0404269001)";
 export const MSG_NAME_REQUIRED = "Nama lengkap wajib diisi";
+export const MSG_NAME_MIN_LENGTH = "Nama lengkap minimal 2 karakter";
 export const MSG_NIM_REQUIRED = "NIM wajib diisi";
 export const MSG_EMAIL_REQUIRED = "Email IPB wajib diisi";
+export const MSG_CSV_UNCLOSED_QUOTE = 'Tanda kutip (") tidak ditutup';
 
 export function normalizeNim(raw: string): string {
   return raw.trim().toUpperCase();
@@ -52,7 +54,7 @@ export function validateRosterInput(
   if (!normalized.full_name) {
     errors.full_name = MSG_NAME_REQUIRED;
   } else if (normalized.full_name.length < 2) {
-    errors.full_name = "Nama lengkap minimal 2 karakter";
+    errors.full_name = MSG_NAME_MIN_LENGTH;
   }
 
   if (!normalized.ipb_email) {
@@ -88,10 +90,11 @@ export function validateRosterInput(
 }
 
 /**
- * Parse a single CSV line handling basic double-quoted fields and escaped quotes ("").
+ * Parse a single CSV line handling double-quoted fields, escaped quotes (""),
+ * and reporting unclosed quotes so malformed rows cannot pass validation.
  */
-function parseCsvLine(line: string): string[] {
-  const result: string[] = [];
+function parseCsvLine(line: string): { fields: string[]; unclosedQuote: boolean } {
+  const fields: string[] = [];
   let current = "";
   let inQuotes = false;
 
@@ -106,15 +109,15 @@ function parseCsvLine(line: string): string[] {
         inQuotes = !inQuotes;
       }
     } else if (char === "," && !inQuotes) {
-      result.push(current);
+      fields.push(current);
       current = "";
     } else {
       current += char;
     }
   }
 
-  result.push(current);
-  return result;
+  fields.push(current);
+  return { fields, unclosedQuote: inQuotes };
 }
 
 const NIM_HEADERS = new Set(["nim"]);
@@ -145,7 +148,15 @@ export function parseRosterCsv(
   }
 
   const headerLine = nonEmptyWithLineNumber[0];
-  const headers = parseCsvLine(headerLine.line).map((h) =>
+  const parsedHeader = parseCsvLine(headerLine.line);
+  if (parsedHeader.unclosedQuote) {
+    return {
+      rows: [],
+      summary: { total: 0, valid: 0, invalid: 0 },
+      headerError: `Header CSV tidak valid: ${MSG_CSV_UNCLOSED_QUOTE}.`,
+    };
+  }
+  const headers = parsedHeader.fields.map((h) =>
     h.trim().toLowerCase().replace(/\s+/g, "_")
   );
 
@@ -183,7 +194,7 @@ export function parseRosterCsv(
   const seenCsvEmails = new Set<string>();
 
   const rows: RosterCsvPreviewRow[] = dataLines.map(({ line, rowNumber }) => {
-    const cols = parseCsvLine(line);
+    const { fields: cols, unclosedQuote } = parseCsvLine(line);
     const rawNim = cols[nimIdx] ?? "";
     const rawName = cols[nameIdx] ?? "";
     const rawEmail = cols[emailIdx] ?? "";
@@ -192,6 +203,10 @@ export function parseRosterCsv(
     const full_name = rawName.trim();
     const ipb_email = normalizeEmail(rawEmail);
     const errors: string[] = [];
+
+    if (unclosedQuote) {
+      errors.push(MSG_CSV_UNCLOSED_QUOTE);
+    }
 
     if (cols.length < Math.max(nimIdx, nameIdx, emailIdx) + 1) {
       errors.push("Kolom tidak lengkap");
@@ -209,6 +224,8 @@ export function parseRosterCsv(
 
     if (!full_name) {
       errors.push(MSG_NAME_REQUIRED);
+    } else if (full_name.length < 2) {
+      errors.push(MSG_NAME_MIN_LENGTH);
     }
 
     if (!ipb_email) {
@@ -221,8 +238,12 @@ export function parseRosterCsv(
       errors.push("Email IPB duplikat di dalam CSV");
     }
 
-    if (nim) seenCsvNims.add(nim);
-    if (ipb_email) seenCsvEmails.add(ipb_email);
+    // Track only well-formed NIM/email values that appear on valid rows
+    // so an invalid row does not falsely flag a subsequent valid row as duplicate.
+    if (errors.length === 0) {
+      if (nim) seenCsvNims.add(nim);
+      if (ipb_email) seenCsvEmails.add(ipb_email);
+    }
 
     return {
       rowNumber,

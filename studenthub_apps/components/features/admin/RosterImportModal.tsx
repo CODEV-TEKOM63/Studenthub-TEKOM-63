@@ -7,6 +7,7 @@ import type {
   RosterCsvPreviewRow,
   RosterEntry,
 } from "@/types/roster";
+import { useDialogFocusTrap } from "./useDialogFocusTrap";
 
 interface RosterImportModalProps {
   existingEntries: RosterEntry[];
@@ -25,24 +26,47 @@ export function RosterImportModal({
   onClose,
   onConfirmImport,
 }: RosterImportModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const readTokenRef = useRef(0);
   const [fileName, setFileName] = useState<string | null>(null);
   const [preview, setPreview] = useState<RosterCsvParseResult | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
 
-  function processCsvText(text: string, label: string) {
-    setFileName(label);
-    const result = parseRosterCsv(text, existingEntries);
-    setPreview(result);
-  }
+  useDialogFocusTrap(dialogRef, onClose);
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    // Reset input value so re-selecting the same file still fires onChange.
+    event.target.value = "";
     if (!file) return;
+
+    const currentToken = readTokenRef.current + 1;
+    readTokenRef.current = currentToken;
+
+    // Immediately clear previous preview so stale data cannot be imported
+    // if reading the newly selected file fails.
+    setFileName(file.name);
+    setPreview(null);
+    setReadError(null);
 
     const reader = new FileReader();
     reader.onload = () => {
-      const content = typeof reader.result === "string" ? reader.result : "";
-      processCsvText(content, file.name);
+      if (readTokenRef.current !== currentToken) return;
+      if (typeof reader.result !== "string") {
+        setPreview(null);
+        setReadError("Gagal membaca isi file CSV. Pastikan file berbentuk teks UTF-8.");
+        return;
+      }
+      const result = parseRosterCsv(reader.result, existingEntries);
+      setPreview(result);
+    };
+    reader.onerror = () => {
+      if (readTokenRef.current !== currentToken) return;
+      setPreview(null);
+      setReadError(
+        `Gagal membaca file "${file.name}". Silakan pilih ulang file CSV yang valid.`
+      );
     };
     reader.readAsText(file, "UTF-8");
   }
@@ -58,7 +82,7 @@ export function RosterImportModal({
   }
 
   function handleCommit() {
-    if (!preview) return;
+    if (!preview || readError) return;
     const validRows = preview.rows.filter((row) => row.valid);
     if (validRows.length === 0) return;
     onConfirmImport(validRows, {
@@ -69,14 +93,18 @@ export function RosterImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-3 backdrop-blur-[1px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="roster-import-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)] dark:border-slate-800 dark:bg-slate-900"
+      >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6 dark:border-slate-800">
           <div>
             <h2
               id="roster-import-title"
@@ -96,14 +124,14 @@ export function RosterImportModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog impor"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             ✕
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
           {/* Controls */}
           <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/40">
             <div className="space-y-1">
@@ -126,19 +154,29 @@ export function RosterImportModal({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
               >
                 Pilih File CSV
               </button>
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 Unduh Template
               </button>
             </div>
           </div>
+
+          {/* Read error */}
+          {readError ? (
+            <div
+              role="alert"
+              className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-200"
+            >
+              {readError}
+            </div>
+          ) : null}
 
           {/* Header error */}
           {preview?.headerError ? (
@@ -153,7 +191,7 @@ export function RosterImportModal({
           {/* Summary & Preview Table */}
           {preview && !preview.headerError ? (
             <>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Total Baris
@@ -248,19 +286,19 @@ export function RosterImportModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-200 px-6 py-4 dark:border-slate-800">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-slate-200 px-5 py-3.5 sm:px-6 dark:border-slate-800">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             Tutup
           </button>
           <button
             type="button"
             onClick={handleCommit}
-            disabled={!preview || preview.summary.valid === 0}
-            className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700"
+            disabled={Boolean(readError) || !preview || preview.summary.valid === 0}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-slate-700"
           >
             Impor {preview?.summary.valid ?? 0} Baris Valid
           </button>
