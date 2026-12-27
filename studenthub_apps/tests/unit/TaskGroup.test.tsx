@@ -8,10 +8,13 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { groupTasks } from "../../../lib/utils/group-tasks";
-import { TASK_FIXTURES, TASK_FIXTURE_NOW } from "./fixtures";
-import { TaskGroup } from "./TaskGroup";
-import type { TaskGroupProps } from "./TaskGroup";
+import { groupTasks } from "@/lib/utils/group-tasks";
+import {
+  TASK_FIXTURES,
+  TASK_FIXTURE_NOW,
+} from "@/components/features/tasks/fixtures";
+import { TaskGroup } from "@/components/features/tasks/TaskGroup";
+import type { TaskGroupProps } from "@/components/features/tasks/TaskGroup";
 
 afterEach(cleanup);
 

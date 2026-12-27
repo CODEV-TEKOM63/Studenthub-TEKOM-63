@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Badge } from "@/components/ui/badge";
 import { TaskCard } from "./TaskCard";
 import type { TaskCardProps } from "./TaskCard";
 import type {
@@ -39,16 +40,20 @@ export function TaskGroup({
     >
       <h2
         id={headingId}
-        className="mb-3 flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900 after:ml-2 after:h-px after:flex-1 after:bg-slate-200 dark:text-slate-100 dark:after:bg-slate-700"
+        tabIndex={-1}
+        className="mb-3 flex flex-wrap items-center gap-2 rounded text-lg font-semibold tracking-tight after:ml-2 after:h-px after:flex-1 after:bg-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        {GROUP_LABELS[group.key]}
-        <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-sm tabular-nums text-slate-700 group-data-[overdue=true]:bg-rose-100 group-data-[overdue=true]:text-rose-900 dark:bg-slate-800 dark:text-slate-200">
+        <span>{GROUP_LABELS[group.key]}</span>{" "}
+        <Badge
+          variant={group.key === "overdue" ? "destructive" : "secondary"}
+          className="tabular-nums group-data-[overdue=true]:text-foreground"
+        >
           {group.tasks.length}
           <span className="sr-only"> tugas</span>
-        </span>
+        </Badge>
       </h2>
       {group.tasks.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-600 dark:text-slate-300">
+        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
           Tidak ada tugas di kelompok ini.
         </p>
       ) : (

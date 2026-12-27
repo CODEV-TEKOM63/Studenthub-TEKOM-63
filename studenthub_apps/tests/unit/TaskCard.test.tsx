@@ -2,9 +2,12 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TASK_FIXTURES } from "./fixtures";
-import { TaskCard } from "./TaskCard";
-import type { TaskActionFeedback, TaskCardData } from "./presentation";
+import { TASK_FIXTURES } from "@/components/features/tasks/fixtures";
+import { TaskCard } from "@/components/features/tasks/TaskCard";
+import type {
+  TaskActionFeedback,
+  TaskCardData,
+} from "@/components/features/tasks/presentation";
 
 afterEach(cleanup);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTimestamp } from "./task-timestamp";
+import { parseTimestamp } from "@/lib/utils/task-timestamp";
 
 describe("parseTimestamp", () => {
   it.each([

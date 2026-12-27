@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   TASK_FIXTURES,
   TASK_FIXTURE_NOW,
-} from "../../components/features/tasks/fixtures";
-import type { TaskCardData } from "../../components/features/tasks/presentation";
-import { groupTasks } from "./group-tasks";
+} from "@/components/features/tasks/fixtures";
+import type { TaskCardData } from "@/components/features/tasks/presentation";
+import { groupTasks } from "@/lib/utils/group-tasks";
 
 function task(id: string, dueAt: string, isCompleted = false): TaskCardData {
   return { ...TASK_FIXTURES[0], id, dueAt, isCompleted };
