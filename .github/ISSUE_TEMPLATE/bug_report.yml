@@ -1,0 +1,55 @@
+name: Laporan bug
+description: Laporkan sesuatu yang tidak berfungsi semestinya
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Repository ini **publik**. Jangan menulis NIM, nama, email, atau kredensial asli, termasuk di screenshot.
+        Celah keamanan atau kebocoran data **jangan** dilaporkan di sini; hubungi Tech Lead atau PM secara privat.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah mereproduksi
+      placeholder: |
+        1. Buka halaman ...
+        2. Klik ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Hasil yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Hasil yang terjadi
+      description: Sertakan pesan error atau screenshot bila ada.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Tingkat keparahan
+      options:
+        - blocker
+        - critical
+        - major
+        - minor
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser dan perangkat
+      placeholder: Chrome di Android, layar 360 px
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Lingkungan
+      description: Lokal, preview, atau production, beserta commit atau nomor PR.

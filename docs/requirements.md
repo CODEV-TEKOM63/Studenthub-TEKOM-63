@@ -3,10 +3,12 @@
 | | |
 |---|---|
 | **Produk** | StudentHub (platform informasi digital TEK 63) |
-| **Product Manager** | Rafliza Ardiansa |
+| **Product Manager** | Rafliza |
 | **Tech Lead** | Affan |
 | **Status** | Draft v1.1 (hasil review 18 Desember 2026) |
 | **Tanggal** | 18 Desember 2026 (kickoff 23 Desember 2026) |
+
+> **Kebijakan rilis 1 (Phase 1): tidak ada fitur upload file dan tidak ada Supabase Storage.** Lampiran hanya berupa tautan (URL). Lihat Asumsi 12, REQ-12, dan REQ-43. Impor CSV roster (REQ-01) hanya membaca isi file untuk divalidasi; filenya tidak disimpan.
 
 ---
 
@@ -1329,7 +1331,7 @@ Fitur-fitur berikut **tidak** termasuk dalam rilis 1 dan akan dipertimbangkan se
 9. **WhatsApp adalah saluran paling aktif:** Mahasiswa lebih sering membuka grup WA dibanding email IPB atau Telegram, sehingga rekap WA harian menjadi pendorong adopsi utama.
 10. **Free tier tidak berubah drastis:** Batas Supabase, Vercel, Brevo, dan Gmail diasumsikan stabil hingga rilis, dengan kewajiban cek ulang sebelum PR-5 (8 Januari 2027).
 11. **Seksi "Terlambat" dibatasi 7 hari ke belakang** pada `/today` dan daftar tugas (asumsi baru dari review; perlu konfirmasi PM).
-12. **Lampiran tugas dan laporan bug berupa tautan saja** pada rilis 1; unggah file (Supabase Storage) ditunda (asumsi baru dari review; perlu konfirmasi PM).
+12. **Lampiran tugas dan laporan bug berupa tautan saja** pada rilis 1; unggah file (Supabase Storage) ditunda. Dikonfirmasi PM pada task `S1-RFZ-1` (27 Desember 2026).
 13. **Setelah akun Telegram terhubung, pengingat Telegram langsung aktif** dan dapat dimatikan pengguna (asumsi baru dari review; perlu konfirmasi PM).
 
 ### Pertanyaan Terbuka
@@ -1362,8 +1364,12 @@ Fitur-fitur berikut **tidak** termasuk dalam rilis 1 dan akan dipertimbangkan se
    - Saat ini hanya ada ganti password wajib di login pertama dan reset oleh admin; reset mandiri masuk "Nanti dulu".
    - **Dampak:** Tanpa ganti password sukarela, mahasiswa yang ingin mengganti password harus ke admin.
 
-8. **Konfirmasi asumsi 11 sampai 13** (batas Terlambat 7 hari, lampiran berupa tautan, Telegram langsung aktif setelah terhubung).
-   - **Dampak:** Mempengaruhi REQ-12, REQ-15, REQ-18, REQ-35, dan REQ-43.
+8. **Konfirmasi asumsi 11 dan 13** (batas Terlambat 7 hari, Telegram langsung aktif setelah terhubung).
+   - **Dampak:** Mempengaruhi REQ-15, REQ-18, dan REQ-35.
+
+9. **Kredensial Brevo pada REQ-25: `BREVO_SMTP_USER`/`BREVO_SMTP_KEY` atau `BREVO_API_KEY`?**
+   - Teks REQ-25 masih menyebut SMTP atau API, sedangkan [design v1.1](design-v1.1.md) dan `.env.example` memakai Brevo API dengan `BREVO_API_KEY`. PM dan Tech Lead perlu menyelaraskan sebelum PR email di-merge.
+   - **Dampak:** Konfigurasi environment dan adapter email.
 
 ### Potensi Konflik atau Ambiguitas
 
