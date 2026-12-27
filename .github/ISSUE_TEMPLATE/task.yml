@@ -1,0 +1,56 @@
+name: Task atau fitur
+description: Usulkan fitur atau catat pekerjaan baru
+title: "[ID-TASK] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Repository ini **publik**. Jangan menulis data mahasiswa asli atau kredensial.
+        Rilis 1 tidak memiliki fitur upload file maupun Supabase Storage.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Tujuan
+      description: Masalah apa yang diselesaikan, dan untuk siapa?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Pekerjaan
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Selesai bila
+      description: Kriteria yang bisa diperiksa, termasuk tesnya.
+    validations:
+      required: true
+  - type: input
+    id: req
+    attributes:
+      label: REQ terkait
+      description: Lihat docs/requirements.md.
+      placeholder: REQ-01, REQ-07
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioritas
+      options:
+        - Wajib
+        - Bagus kalau ada
+        - Pendukung
+    validations:
+      required: true
+  - type: input
+    id: people
+    attributes:
+      label: Pemilik dan reviewer
+  - type: input
+    id: dependencies
+    attributes:
+      label: Dependensi
+      description: Task atau PR yang harus selesai lebih dulu.
