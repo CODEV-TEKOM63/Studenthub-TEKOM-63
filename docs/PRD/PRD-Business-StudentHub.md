@@ -217,6 +217,8 @@ Pengukuran memakai catatan aktivitas harian di database (F-24, tanpa isi halaman
 
 ## 9. Jadwal dan Milestone
 
+> **Jadwal di bagian ini sudah direvisi.** Tanggal meeting dan sprint yang berlaku, serta usulan target rilis baru, ada di [Kalender Review Meeting](../review-meetings.md).
+
 Meeting rutin **Selasa dan Jumat**, dengan kickoff di hari Rabu.
 
 | Tanggal | Milestone |

@@ -8,6 +8,8 @@
 | **Dokumen pasangan** | PRD-Business-StudentHub.md (ID fitur F-xx merujuk ke dokumen itu) |
 | **Periode** | 23 Desember 2026 - 12 Januari 2027 (target); buffer maksimal sampai 26 Januari 2027 |
 
+> **Catatan rilis 1 (Phase 1): tidak ada upload file dan tidak ada Supabase Storage.** Penyebutan Storage dan `attachment_url` di dokumen ini digantikan oleh [requirements](../requirements.md) (Asumsi 12) dan [design v1.1](../design-v1.1.md): lampiran hanya berupa tautan di kolom `links text[]`.
+
 ---
 
 ## 1. Tujuan Teknis
