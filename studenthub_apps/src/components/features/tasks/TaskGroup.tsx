@@ -6,12 +6,14 @@ import { TaskCard } from "./TaskCard";
 import type { TaskCardProps } from "./TaskCard";
 import type {
   TaskActionFeedback,
+  TaskCardData,
   TaskGroupData,
   TaskGroupKey,
 } from "./presentation";
 
 export type TaskGroupProps = {
   group: TaskGroupData;
+  getDetailHref?: (task: TaskCardData) => string | undefined;
   actionFeedbackByTaskId?: Readonly<
     Partial<Record<string, TaskActionFeedback>>
   >;
@@ -25,8 +27,13 @@ const GROUP_LABELS: Record<TaskGroupKey, string> = {
   thisWeek: "Minggu ini",
 };
 
+/**
+ * REQ-18: Jika semua kelompok kosong, parent menyembunyikan seluruh seksi
+ * dan menampilkan TaskListState dengan state="empty".
+ */
 export function TaskGroup({
   group,
+  getDetailHref,
   actionFeedbackByTaskId,
   onToggleComplete,
 }: TaskGroupProps) {
@@ -62,6 +69,8 @@ export function TaskGroup({
             <li key={task.id} className="min-w-0">
               <TaskCard
                 task={task}
+                detailHref={getDetailHref?.(task)}
+                isOverdue={group.key === "overdue"}
                 actionFeedback={actionFeedbackByTaskId?.[task.id]}
                 onToggleComplete={onToggleComplete}
               />

@@ -18,7 +18,7 @@ export function TaskListState(props: TaskListStateProps) {
           <Button
             type="button"
             onClick={() => props.onRetry()}
-            className="min-h-11 min-w-11 px-5 font-semibold focus-visible:ring-ring"
+            className="min-h-11 min-w-11 scroll-my-2 px-5 font-semibold focus-visible:ring-ring"
           >
             Coba Lagi
           </Button>

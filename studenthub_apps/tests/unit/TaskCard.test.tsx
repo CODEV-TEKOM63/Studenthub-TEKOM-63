@@ -36,6 +36,20 @@ describe("TaskCard — informasi tugas", () => {
     expect(screen.getByText("Belum selesai")).toBeTruthy();
   });
 
+  it("menampilkan hanya Terlambat pada kartu mandiri saat isOverdue aktif", () => {
+    render(<TaskCard task={overdue} isOverdue onToggleComplete={vi.fn()} />);
+    expect(screen.getByText("Terlambat", { selector: "strong" })).toBeTruthy();
+    expect(screen.queryByText("Belum selesai")).toBeNull();
+    expect(screen.queryByText("Selesai", { selector: "strong" })).toBeNull();
+  });
+
+  it("memprioritaskan Selesai meskipun isOverdue aktif", () => {
+    render(<TaskCard task={completed} isOverdue onToggleComplete={vi.fn()} />);
+    expect(screen.getByText("Selesai", { selector: "strong" })).toBeTruthy();
+    expect(screen.queryByText("Terlambat")).toBeNull();
+    expect(screen.queryByText("Belum selesai")).toBeNull();
+  });
+
   it("menampilkan indikator selesai untuk T3", () => {
     renderCard(completed);
     expect(screen.getByText("Selesai", { selector: "strong" })).toBeTruthy();
@@ -44,6 +58,8 @@ describe("TaskCard — informasi tugas", () => {
 
   it("menampilkan tenggat T1 yang lewat dan tetap menyediakan aksi penyelesaian", () => {
     renderCard(overdue);
+    expect(screen.getByText("Belum selesai")).toBeTruthy();
+    expect(screen.queryByText("Terlambat")).toBeNull();
     expect(screen.getByText(/23 Desember 2026.*19[.:]00 WIB/)).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Tandai Selesai: Latihan T1" }),
@@ -66,6 +82,110 @@ describe("TaskCard — informasi tugas", () => {
       expect(screen.queryByRole("time")).toBeNull();
     },
   );
+});
+
+describe("TaskCard — navigasi detail", () => {
+  it("mempertahankan judul biasa tanpa detailHref", () => {
+    renderCard(overdue);
+    const heading = screen.getByRole("heading", {
+      level: 3,
+      name: overdue.title,
+    });
+    expect(heading.textContent).toBe(overdue.title);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it.each([
+    "/tasks/T2",
+    "/tasks/123",
+    "/tasks/lab_2-akhir",
+    "/tasks/123e4567-e89b-12d3-a456-426614174000",
+  ])(
+    "menautkan hanya judul h3 ke %s dengan target sentuh minimum",
+    (detailHref) => {
+      render(
+        <TaskCard
+          task={incomplete}
+          detailHref={detailHref}
+          onToggleComplete={vi.fn()}
+        />,
+      );
+      const heading = screen.getByRole("heading", {
+        level: 3,
+        name: incomplete.title,
+      });
+      const link = screen.getByRole("link", { name: incomplete.title });
+      expect(heading.contains(link)).toBe(true);
+      expect(link.getAttribute("href")).toBe(detailHref);
+      expect(link.classList.contains("min-h-11")).toBe(true);
+      expect(link.classList.contains("min-w-11")).toBe(true);
+      expect(link.contains(screen.getByRole("button"))).toBe(false);
+    },
+  );
+
+  it.each([
+    "",
+    "https://example.org/tasks/T1",
+    "//example.org/tasks/T1",
+    "javascript:alert(1)",
+    "data:text/html,example",
+    "tasks/T1",
+    "/today/T1",
+    "/tasks",
+    "/tasks/",
+    "/tasks/ ",
+    "/tasks/.",
+    "/tasks/..",
+    "/tasks/../T1",
+    "/tasks/T1/",
+    "/tasks/T1/edit",
+    "/tasks/T1\\edit",
+    "/tasks/%2e%2e",
+    "/tasks/T1%2Fedit",
+    "/tasks/T1%5cedit",
+    "/tasks/T1%252fedit",
+    "/tasks/T1?next=//example.org",
+    "/tasks/T1#detail",
+    "/tasks/T1\n",
+  ])("menolak detailHref %j dan tetap menampilkan judul", (detailHref) => {
+    render(
+      <TaskCard
+        task={overdue}
+        detailHref={detailHref}
+        onToggleComplete={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("heading", { level: 3, name: overdue.title })
+        .textContent,
+    ).toBe(overdue.title);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("memisahkan aksi penyelesaian dari detail dan tautan eksternal", () => {
+    const onToggleComplete = vi.fn();
+    render(
+      <TaskCard
+        task={incomplete}
+        detailHref="/tasks/T2"
+        onToggleComplete={onToggleComplete}
+      />,
+    );
+    const detail = screen.getByRole("link", { name: incomplete.title });
+    const external = screen
+      .getAllByRole("link")
+      .filter((link) => link !== detail);
+    expect(external.map((link) => link.getAttribute("href"))).toEqual(
+      incomplete.links,
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `Tandai Selesai: ${incomplete.title}`,
+      }),
+    );
+    expect(onToggleComplete.mock.calls).toEqual([[incomplete.id, true]]);
+    expect(detail.getAttribute("href")).toBe("/tasks/T2");
+  });
 });
 
 describe("TaskCard — interaksi dan feedback", () => {

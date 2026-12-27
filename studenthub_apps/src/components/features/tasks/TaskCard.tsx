@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,9 +10,13 @@ import type { TaskActionFeedback, TaskCardData } from "./presentation";
 
 export type TaskCardProps = {
   task: TaskCardData;
+  detailHref?: string;
+  isOverdue?: boolean;
   actionFeedback?: TaskActionFeedback;
   onToggleComplete: (taskId: string, nextIsCompleted: boolean) => void;
 };
+
+const TASK_DETAIL_PATH = /^\/tasks\/[A-Za-z0-9_-]+$/;
 
 const deadlineFormatter = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
@@ -32,6 +37,8 @@ function getHttpUrl(value: string): string | null {
 
 export function TaskCard({
   task,
+  detailHref,
+  isOverdue = false,
   actionFeedback,
   onToggleComplete,
 }: TaskCardProps) {
@@ -83,32 +90,33 @@ export function TaskCard({
                   <span aria-hidden="true">&#10003;</span>Selesai
                 </strong>
               </Badge>
+            ) : isOverdue ? (
+              <Badge asChild variant="destructive" className="text-foreground">
+                <strong>
+                  Terlambat<span className="sr-only">, belum selesai</span>
+                </strong>
+              </Badge>
             ) : (
-              <>
-                <Badge
-                  asChild
-                  variant="outline"
-                  className="group-data-[overdue=true]:hidden"
-                >
-                  <strong>Belum selesai</strong>
-                </Badge>
-                <Badge
-                  asChild
-                  variant="destructive"
-                  className="hidden text-foreground group-data-[overdue=true]:inline-flex"
-                >
-                  <strong>
-                    Terlambat<span className="sr-only">, belum selesai</span>
-                  </strong>
-                </Badge>
-              </>
+              <Badge asChild variant="outline">
+                <strong>Belum selesai</strong>
+              </Badge>
             )}
           </div>
           <h3
             id={titleId}
             className="mt-3 text-lg leading-snug font-semibold tracking-tight"
           >
-            {task.title}
+            {typeof detailHref === "string" &&
+            TASK_DETAIL_PATH.test(detailHref) ? (
+              <Link
+                href={detailHref}
+                className="inline-flex min-h-11 min-w-11 max-w-full scroll-my-2 items-center rounded text-primary underline underline-offset-4 wrap-anywhere hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {task.title}
+              </Link>
+            ) : (
+              task.title
+            )}
           </h3>
           <p className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
             <svg
@@ -143,7 +151,7 @@ export function TaskCard({
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 min-w-11 items-center gap-1 rounded text-primary underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="flex min-h-11 min-w-11 scroll-my-2 items-center gap-1 rounded text-primary underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     <span>
                       {url}
@@ -166,7 +174,7 @@ export function TaskCard({
             onClick={() => {
               if (!isPending) onToggleComplete(task.id, !task.isCompleted);
             }}
-            className="min-h-11 min-w-11 px-4 font-semibold focus-visible:ring-ring"
+            className="min-h-11 min-w-11 scroll-my-2 px-4 font-semibold focus-visible:ring-ring"
           >
             {actionLabel}
           </Button>

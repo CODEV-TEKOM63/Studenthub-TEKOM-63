@@ -89,6 +89,41 @@ describe("TaskGroup — render tugas", () => {
     }
   });
 
+  it("mempertahankan judul biasa saat getDetailHref tidak diberikan", () => {
+    renderToday();
+    for (const task of today.tasks) {
+      expect(
+        card(task.id).queryByRole("link", { name: task.title }),
+      ).toBeNull();
+    }
+  });
+
+  it("meneruskan tujuan per tugas dan membiarkan TaskCard menyaring path", () => {
+    render(
+      <TaskGroup
+        group={today}
+        getDetailHref={(task) => {
+          if (task.id === "T3") return undefined;
+          if (task.id === "T4") return "//example.org/tasks/T4";
+          return `/tasks/${task.id}`;
+        }}
+        onToggleComplete={vi.fn()}
+      />,
+    );
+    const link = card("T2").getByRole("link", { name: "Latihan T2" });
+    expect(link.getAttribute("href")).toBe("/tasks/T2");
+    for (const id of ["T3", "T4"]) {
+      expect(card(id).queryByRole("link")).toBeNull();
+    }
+  });
+
+  it("menampilkan badge Terlambat hanya pada kartu kelompok overdue", () => {
+    const group = groups.find((item) => item.key === "overdue")!;
+    render(<TaskGroup group={group} onToggleComplete={vi.fn()} />);
+    expect(card("T1").getByText("Terlambat")).toBeTruthy();
+    expect(card("T1").queryByText("Belum selesai")).toBeNull();
+  });
+
   it("mempertahankan urutan input meski kartu selesai diberikan lebih dulu", () => {
     const tasks = [...today.tasks].reverse();
     render(
@@ -104,6 +139,7 @@ describe("TaskGroup — render tugas", () => {
     expect(card("T3").getByText("Selesai")).toBeTruthy();
     for (const id of ["T4", "T2"]) {
       expect(card(id).getByText("Belum selesai")).toBeTruthy();
+      expect(card(id).queryByText("Terlambat")).toBeNull();
     }
   });
 });
