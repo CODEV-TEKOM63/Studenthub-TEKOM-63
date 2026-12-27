@@ -142,5 +142,7 @@ Salin nilai dari output `supabase start` ke `.env.local`. CLI terbaru menamai ke
 | [docs/requirements.md](docs/requirements.md) | Requirements v1.1 (REQ-01 sampai REQ-69) |
 | [docs/design-v1.1.md](docs/design-v1.1.md) | Arsitektur, model data, RLS, keamanan |
 | [docs/review-meetings.md](docs/review-meetings.md) | Kalender review meeting |
+| [docs/uat-plan.md](docs/uat-plan.md) | Skenario UAT dan data uji fiktif |
+| [docs/copy.md](docs/copy.md) | Teks antarmuka dan email Bahasa Indonesia |
 | [docs/Tasks/0-Tasks-All.md](docs/Tasks/0-Tasks-All.md) | Pembagian task per sprint |
 | [PRD Business](docs/PRD/PRD-Business-StudentHub.md), [PRD Technical](docs/PRD/PRD-Technical-StudentHub.md) | Latar belakang produk dan keputusan teknis |
