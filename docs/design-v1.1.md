@@ -3,10 +3,19 @@
 | | |
 |---|---|
 | **Produk** | StudentHub (platform informasi digital TEK 63) |
-| **Product Manager** | Rafliza Ardiansa |
+| **Product Manager** | Rafliza |
 | **Tech Lead** | Affan |
 | **Status** | Draft v1.1 |
 | **Tanggal** | 19 Desember 2026 |
+
+> **Kebijakan rilis 1 (Phase 1): tidak ada fitur upload file dan tidak ada Supabase Storage.** Lampiran hanya berupa tautan (URL). Jangan membuat bucket Storage, tabel upload, atau kolom `attachment_url`.
+
+> **Dokumen ini adalah rancangan target, bukan gambaran kode saat ini.** Perbedaan yang sudah diketahui per 27 Desember 2026:
+>
+> - Aplikasi berada di `studenthub_apps/`, jadi path di bawah relatif terhadap folder itu, kecuali `.github/` dan `docs/`.
+> - Tailwind CSS v4 dikonfigurasi di `src/app/globals.css` (tidak ada `tailwind.config.ts`), dan konfigurasi Next.js memakai `next.config.ts`.
+> - Migrasi, seed, middleware, `lib/auth`, `lib/notifications`, API route, `vercel.json`, pgTAP, dan Playwright belum ada di `main`.
+> - Status pengerjaan dicatat di [docs/Tasks](Tasks/0-Tasks-All.md) dan GitHub Issues.
 
 ---
 
@@ -2020,7 +2029,7 @@ BREVO_API_KEY=
 EMAIL_FROM=noreply@studenthub.web.id
 
 # Email (Gmail fallback)
-GMAIL_SMTP_USER=studenthub.ipb@gmail.com
+GMAIL_SMTP_USER= # alamat Gmail organisasi
 GMAIL_APP_PASSWORD=
 
 # Cron

@@ -4,13 +4,7 @@ Next.js App Router + TypeScript (`strict: true`) application for StudentHub TEKO
 
 ## Getting Started
 
-```bash
-npm run dev       # Start local dev server
-npm run lint      # Run ESLint (including server/client import boundaries)
-npm run typecheck # Run TypeScript strict typecheck
-npm run test      # Run Vitest unit tests
-npm run build     # Build production bundle
-```
+Setup, environment variables, and all commands are documented in the [root README](../README.md). Contribution rules are in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Folder Structure (Design §2)
 
@@ -42,7 +36,7 @@ studenthub_apps/
 
 ### Explicit `service_role` Caller Allowlist
 
-Per `docs/Design/Design.md §2`, `createAdminClient()` (`src/lib/supabase/admin.ts`) may **only** be called from:
+Per [`docs/design-v1.1.md` §2](../docs/design-v1.1.md), `createAdminClient()` (`src/lib/supabase/admin.ts`) may **only** be called from:
 
 1. `scripts/bootstrap-admin.ts` (standalone Node CLI, never imported by app code)
 2. `src/lib/auth/activation.ts`

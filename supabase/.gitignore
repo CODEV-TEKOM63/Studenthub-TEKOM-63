@@ -4,8 +4,8 @@
 !.env.example
 
 # Supabase lokal
-supabase/.temp/
-supabase/.branches/
+.temp/
+.branches/
 
 # Dependensi dan hasil build
 node_modules/

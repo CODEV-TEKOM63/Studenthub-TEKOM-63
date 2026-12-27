@@ -1,2 +1,13 @@
 # local agent config
 .agent/
+
+# secret dan kredensial (aturan khusus aplikasi ada di studenthub_apps/.gitignore)
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# dump database lokal (bisa memuat data mahasiswa)
+*.dump
