@@ -2,6 +2,8 @@
 
 Kickoff Rab 23 Des 2026 · Rilis Sel 12 Jan 2027 (buffer s.d. 26 Jan) · Sumber: `requirements.md` v1.1, `design.md` (revisi Kiro), PRD Technical v2.4.
 
+> **Tanggal review dan sprint di folder ini sudah direvisi.** Jadwal yang berlaku, serta usulan target rilis baru, ada di [Kalender Review Meeting](../review-meetings.md). Nomor PR tiap task tidak berubah.
+
 ## 0. Aturan Main
 
 - **ID task:** `S{sprint berapa}-{INISIAL}-{nomor}`, mis. `S2-AFF-3`. Satu task = satu PR. Nama branch = `s2-aff-3-activation-lib`.

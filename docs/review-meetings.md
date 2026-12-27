@@ -1,29 +1,29 @@
 # Kalender Review Meeting
 
-Meeting rutin setiap **Selasa dan Jumat** selama periode pengembangan. Sumber jadwal: [PRD Business bagian 9](PRD/PRD-Business-StudentHub.md) dan [daftar task](Tasks/0-Tasks-All.md).
+Jadwal ini berlaku sejak revisi 27 Desember 2026 dan **menggantikan semua tanggal review dan sprint di dokumen lain** (PRD, requirements, design, dan `docs/Tasks/`). Nomor PR pada task tetap sama: task PR-3 jatuh tempo di PR Checkpoint 03.
 
-| Review | Tanggal | Sprint | Agenda khusus |
-|---|---|---|---|
-| PR-1 | Jumat, 25 Desember 2026 | 1 | |
-| PR-2 | Selasa, 29 Desember 2026 | 1 | Retro Sprint 1 |
-| PR-3 | Jumat, 1 Januari 2027 | 2 | |
-| PR-4 | Selasa, 5 Januari 2027 | 2 | Retro Sprint 2 |
-| PR-5 | Jumat, 8 Januari 2027 | 3 | Go/no-go #1, code freeze fitur Wajib, mulai UAT |
-| PR-6 | Senin, 11 Januari 2027 | 3 | Release |
-| Demo dan rilis | Selasa, 12 Januari 2027 | 3 | Target rilis |
+Polanya: meeting live diadakan **sehari sebelum (H-1)** PR checkpoint, yaitu Jumat → Sabtu atau Selasa → Rabu. Meeting tetap berjalan pada hari libur.
 
-**Tanggal cadangan,** hanya bila go/no-go sebelumnya No-Go:
-
-| Checkpoint | Tanggal | Rilis cadangan |
+| Sprint | Meeting live | PR checkpoint |
 |---|---|---|
-| Go/no-go #2 | Jumat, 15 Januari 2027 | Selasa, 19 Januari 2027 |
-| Go/no-go #3 | Jumat, 22 Januari 2027 | Selasa, 26 Januari 2027 (batas akhir) |
+| **1: Foundation**<br>23–30 Desember 2026 | 01: Jumat, 25 Desember 2026 (hari libur) | 01: Sabtu, 26 Desember 2026 |
+| | 02: Selasa, 29 Desember 2026 | 02: Rabu, 30 Desember 2026 |
+| **2: Core Features & E2E**<br>31 Desember 2026 – 13 Januari 2027 | 03: Selasa, 5 Januari 2027 | 03: Rabu, 6 Januari 2027 |
+| | 04: Selasa, 12 Januari 2027 | 04: Rabu, 13 Januari 2027 |
+| **3: Hardening & Go-Live**<br>14–23 Januari 2027 | 05: Selasa, 19 Januari 2027 | 05: Rabu, 20 Januari 2027 |
+| | 06: Jumat, 22 Januari 2027 | 06: Sabtu, 23 Januari 2027 |
 
-**Jam dan tempat/tautan meeting:** `[BELUM DITETAPKAN — diisi PM]`. Jangan menaruh tautan meeting privat di repository ini.
+**Target rilis: Senin, 25 Januari 2027. Masih usulan, menunggu persetujuan Product Manager dan Tech Lead.** Bila disetujui, tanggal ini menggantikan target 12 Januari 2027 di PRD dan requirements. Masa buffer sampai 26 Januari 2027.
+
+**Belum ditetapkan:**
+
+- **Jam meeting:** pilihan 10.00 WIB atau 14.00 WIB, masih divoting. Satu jam yang sama dipakai untuk semua meeting.
+- **Tempat atau tautan:** diisi PM. Jangan menaruh tautan meeting privat di repository ini.
+- **Go/no-go, code freeze, dan UAT:** tanggal lamanya (mulai 8 Januari 2027) mengikuti jadwal sebelumnya dan perlu ditetapkan ulang.
 
 ## Tujuan
 
-Mendemokan PR yang jatuh tempo, memutuskan hal yang menghambat, dan memastikan task benar-benar selesai. PR yang belum lolos review tidak dihitung selesai.
+Mendemokan PR yang jatuh tempo di checkpoint keesokan harinya, memutuskan hal yang menghambat, dan memastikan task benar-benar selesai. PR yang belum lolos review tidak dihitung selesai.
 
 ## Persiapan
 
@@ -38,7 +38,7 @@ Susunan ini usulan dan boleh diubah tim.
 1. Tindak lanjut dari meeting sebelumnya.
 2. Demo tiap PR yang jatuh tempo.
 3. Hambatan dan keputusan yang dibutuhkan.
-4. Retro atau go/no-go, sesuai kolom agenda khusus.
+4. Retro pada meeting terakhir tiap sprint.
 5. Pembagian tindak lanjut.
 
 ## Mencatat tindak lanjut
