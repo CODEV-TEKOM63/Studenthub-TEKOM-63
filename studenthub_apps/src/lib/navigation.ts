@@ -3,7 +3,6 @@ export type UserRole = "mahasiswa" | "pj_matkul" | "kurator" | "admin";
 export interface NavItem {
   label: string;
   href: string;
-  /** Nama ikon sederhana atau nanti bisa dihubungkan ke lucide-react */
   icon: "home" | "calendar" | "book" | "check-square" | "file-text" | "users" | "settings";
   roles: UserRole[];
   /** Tampilkan di bottom navigation mobile (maksimal 4-5 item agar muat di 360px) */

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -8,6 +8,8 @@ interface ConfirmDialogProps {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  destructive?: boolean;
+  loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   children?: ReactNode;
@@ -19,10 +21,23 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Ya, Lanjutkan",
   cancelLabel = "Batal",
+  destructive = false,
+  loading = false,
   onConfirm,
   onCancel,
   children,
 }: ConfirmDialogProps) {
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !loading) {
+        onCancel();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, loading, onCancel]);
+
   if (!open) return null;
 
   return (
@@ -44,17 +59,23 @@ export function ConfirmDialog({
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button
             type="button"
+            disabled={loading}
             onClick={onCancel}
-            className="min-h-[44px] min-w-[44px] rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#00178a]/40"
+            className="min-h-[44px] min-w-[44px] rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#00178a]/40"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
+            disabled={loading}
             onClick={onConfirm}
-            className="min-h-[44px] min-w-[44px] rounded-md bg-[#00178a] px-4 py-2 text-sm font-medium text-white hover:bg-[#00126b] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#00178a]/40"
+            className={`min-h-[44px] min-w-[44px] rounded-md px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#00178a]/40 ${
+              destructive
+                ? "bg-red-700 hover:bg-red-800"
+                : "bg-[#00178a] hover:bg-[#00126b]"
+            }`}
           >
-            {confirmLabel}
+            {loading ? "Memproses..." : confirmLabel}
           </button>
         </div>
       </div>
