@@ -7,7 +7,7 @@ import type { Database } from "@/types/database";
 /**
  * Server-only Supabase admin client using SUPABASE_SERVICE_ROLE_KEY.
  *
- * Allowed callers (see docs/Design/Design.md §2 and studenthub_apps/README.md):
+ * Allowed callers (see docs/design-v1.1.md §2 and studenthub_apps/README.md):
  * - scripts/bootstrap-admin.ts
  * - src/lib/auth/{activation,login,rate-limit,password,admin}.ts
  * - src/lib/notifications/{dispatcher,email,telegram}.ts

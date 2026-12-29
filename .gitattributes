@@ -1,0 +1,2 @@
+# Semua file teks memakai LF di semua OS (Prettier di CI menolak CRLF).
+* text=auto eol=lf
