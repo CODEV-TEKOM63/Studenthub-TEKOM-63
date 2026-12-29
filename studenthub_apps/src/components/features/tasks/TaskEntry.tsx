@@ -13,6 +13,17 @@ type Props = {
   onLeaveFilter?: () => void;
 };
 
+function isPastDue(dueAt: string, now: string): boolean {
+  let deadline: number;
+  try {
+    deadline = parseTimestamp(dueAt, "dueAt");
+  } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
+  return deadline < parseTimestamp(now, "now");
+}
+
 export function TaskEntry({ task, now, detailHref, onLeaveFilter }: Props) {
   const session = useTaskSession();
   const [updated, setUpdated] = useState(false);
@@ -23,10 +34,7 @@ export function TaskEntry({ task, now, detailHref, onLeaveFilter }: Props) {
     <TaskCard
       task={{ ...task, isCompleted }}
       detailHref={detailHref}
-      isOverdue={
-        !isCompleted &&
-        parseTimestamp(task.dueAt, "dueAt") < parseTimestamp(now, "now")
-      }
+      isOverdue={!isCompleted && isPastDue(task.dueAt, now)}
       actionFeedback={updated ? { status: "success", isCompleted } : undefined}
       onToggleComplete={(id, next) => {
         if (next === isCompleted) return;

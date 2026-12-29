@@ -11,6 +11,7 @@ import Detail, {
 import * as mock from "@/components/features/tasks/mock-tasks";
 import Loading from "@/app/(user)/tasks/loading";
 import TasksError from "@/app/(user)/tasks/error";
+import { TaskEntry } from "@/components/features/tasks/TaskEntry";
 import { TaskSession } from "@/components/features/tasks/TaskSession";
 import { TaskList } from "@/components/features/tasks/TaskList";
 import { referenceTime } from "@/components/features/tasks/mock-tasks";
@@ -112,6 +113,34 @@ it("projects only card fields including a minimal course", () => {
     links,
     course: task.course,
   });
+});
+
+function renderEntry(dueAt: string, now = referenceTime) {
+  const task = { ...mock.listedTasks[0], dueAt, isCompleted: false };
+  render(
+    <TaskSession>
+      <TaskEntry task={task} now={now} />
+    </TaskSession>,
+  );
+}
+
+it("shows the card fallback without marking an invalid deadline overdue", () => {
+  renderEntry("2026-02-30T10:00:00+07:00");
+  screen.getByText(/Tidak tersedia/);
+  expect(screen.queryByText(/Terlambat/)).toBeNull();
+});
+
+it.each([
+  ["2026-12-29T02:59:59Z", true],
+  ["2026-12-29T03:00:01Z", false],
+] as const)("checks overdue status for %s", (dueAt, overdue) => {
+  renderEntry(dueAt);
+  expect(screen.queryByText(/Terlambat/) !== null).toBe(overdue);
+  expect(screen.queryByText(/Tidak tersedia/)).toBeNull();
+});
+
+it("still rejects an invalid reference time for a valid deadline", () => {
+  expect(() => renderEntry(referenceTime, "invalid")).toThrow(RangeError);
 });
 
 it("treats the exact deadline as on time", () => {
