@@ -116,16 +116,52 @@ export function validateCourseInput(
 
 /**
  * Toggle course active status while preserving all historical PJ assignments (REQ-10, REQ-11).
+ * When a course is reactivated, automatically restores the `pj_matkul` role to any active
+ * student who holds an existing assignment on that course so active assignments and roles
+ * always stay consistent.
  */
 export function toggleCourseActive(
   courses: readonly CourseEntry[],
+  assignments: readonly CoursePjAssignment[],
+  users: readonly RoleUserEntry[],
   courseId: string,
-): CourseEntry[] {
-  return courses.map((course) =>
-    course.id === courseId
-      ? { ...course, is_active: !course.is_active }
-      : course,
+): {
+  courses: CourseEntry[];
+  users: RoleUserEntry[];
+  restoredPjCount: number;
+} {
+  const target = courses.find((c) => c.id === courseId);
+  if (!target) {
+    return { courses: [...courses], users: [...users], restoredPjCount: 0 };
+  }
+
+  const nextActive = !target.is_active;
+  const nextCourses = courses.map((course) =>
+    course.id === courseId ? { ...course, is_active: nextActive } : course,
   );
+
+  if (!nextActive) {
+    return { courses: nextCourses, users: [...users], restoredPjCount: 0 };
+  }
+
+  const assignedUserIds = new Set(
+    assignments.filter((a) => a.course_id === courseId).map((a) => a.user_id),
+  );
+
+  let restoredPjCount = 0;
+  const nextUsers = users.map((u) => {
+    if (
+      !u.is_active ||
+      !assignedUserIds.has(u.id) ||
+      u.roles.includes("pj_matkul")
+    ) {
+      return u;
+    }
+    restoredPjCount += 1;
+    return { ...u, roles: [...u.roles, "pj_matkul" as const] };
+  });
+
+  return { courses: nextCourses, users: nextUsers, restoredPjCount };
 }
 
 /**
@@ -225,6 +261,17 @@ export function revokeCoursePj(
   users: RoleUserEntry[];
   removedPjRole: boolean;
 } {
+  const existed = assignments.some(
+    (a) => a.course_id === params.courseId && a.user_id === params.userId,
+  );
+  if (!existed) {
+    return {
+      assignments: [...assignments],
+      users: [...users],
+      removedPjRole: false,
+    };
+  }
+
   const nextAssignments = assignments.filter(
     (a) => !(a.course_id === params.courseId && a.user_id === params.userId),
   );

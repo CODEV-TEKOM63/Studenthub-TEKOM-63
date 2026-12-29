@@ -35,6 +35,7 @@ import type {
   CoursePjAssignment,
   RoleUserEntry,
 } from "@/types/admin-courses-roles";
+import { useAdminCoursesRolesSession } from "./AdminCoursesRolesSession";
 
 interface RolesClientProps {
   initialUsers: RoleUserEntry[];
@@ -60,9 +61,15 @@ export function RolesClient({
   initialUsers,
   initialAssignments,
 }: RolesClientProps) {
-  const [users, setUsers] = useState<RoleUserEntry[]>(initialUsers);
-  const [assignments, setAssignments] =
+  const session = useAdminCoursesRolesSession();
+  const [localUsers, setLocalUsers] = useState<RoleUserEntry[]>(initialUsers);
+  const [localAssignments, setLocalAssignments] =
     useState<CoursePjAssignment[]>(initialAssignments);
+
+  const users = session ? session.users : localUsers;
+  const setUsers = session ? session.setUsers : setLocalUsers;
+  const assignments = session ? session.assignments : localAssignments;
+  const setAssignments = session ? session.setAssignments : setLocalAssignments;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | AdminRole | "none">(
@@ -81,8 +88,10 @@ export function RolesClient({
   function handleDialogCloseAutoFocus(event: Event) {
     const trigger = triggerRef.current;
     triggerRef.current = null;
-    if (!trigger || !trigger.isConnected || trigger.hasAttribute("disabled")) {
-      event.preventDefault();
+    event.preventDefault();
+    if (trigger && trigger.isConnected && !trigger.hasAttribute("disabled")) {
+      trigger.focus();
+    } else {
       searchInputRef.current?.focus();
     }
   }
@@ -120,6 +129,7 @@ export function RolesClient({
   }, [users, searchQuery, roleFilter]);
 
   function openAddRole(user: RoleUserEntry) {
+    captureTrigger();
     setAddTarget(user);
     const firstMissing =
       ALL_ROLES.find((r) => !user.roles.includes(r)) ?? "curator";
@@ -422,13 +432,13 @@ export function RolesClient({
                                   <Button
                                     type="button"
                                     variant="ghost"
-                                    size="icon-xs"
+                                    size="icon"
                                     onClick={() => {
                                       captureTrigger();
                                       setRevokeTarget({ user, role });
                                     }}
                                     aria-label={`Cabut peran ${ROLE_LABELS[role]} dari ${user.nim}`}
-                                    className="text-muted-foreground hover:text-destructive"
+                                    className="min-h-11 min-w-11 text-muted-foreground hover:text-destructive"
                                   >
                                     ✕
                                   </Button>
@@ -441,11 +451,10 @@ export function RolesClient({
                           <Button
                             type="button"
                             variant="outline"
-                            size="sm"
                             disabled={!user.is_active}
                             onClick={() => openAddRole(user)}
                             aria-label={`Tambah peran untuk ${user.nim}`}
-                            className="min-h-9"
+                            className="min-h-11"
                           >
                             + Tambah Peran
                           </Button>
@@ -467,7 +476,10 @@ export function RolesClient({
           if (!open) setAddTarget(null);
         }}
       >
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogContent
+          onCloseAutoFocus={handleDialogCloseAutoFocus}
+          className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
+        >
           <DialogHeader>
             <DialogTitle>Tambah Peran Pengguna</DialogTitle>
             <DialogDescription>
@@ -480,6 +492,7 @@ export function RolesClient({
           <form onSubmit={handleAddRoleSubmit} className="space-y-4" noValidate>
             {addError ? (
               <div
+                id="add-role-error"
                 role="alert"
                 className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-foreground"
               >
@@ -492,6 +505,8 @@ export function RolesClient({
               <select
                 id="add-role-select"
                 value={selectedRole}
+                aria-invalid={Boolean(addError)}
+                aria-describedby={addError ? "add-role-error" : undefined}
                 onChange={(e) => {
                   setSelectedRole(e.target.value as AdminRole);
                   setAddError(null);
@@ -578,7 +593,7 @@ export function RolesClient({
               variant="destructive"
               disabled={isRevokingLastAdmin}
               onClick={handleConfirmRevokeRole}
-              className="min-h-11"
+              className="min-h-11 text-foreground"
             >
               Cabut Peran
             </Button>

@@ -33,7 +33,6 @@ export interface RoleUserEntry {
   id: string;
   nim: string;
   full_name: string;
-  email: string;
   is_active: boolean;
   roles: AdminRole[];
 }

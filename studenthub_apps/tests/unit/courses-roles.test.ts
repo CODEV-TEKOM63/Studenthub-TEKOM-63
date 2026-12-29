@@ -69,14 +69,59 @@ describe("REQ-10 — validasi mata kuliah & semester", () => {
   it("menonaktifkan mata kuliah menyembunyikan PJ dari daftar aktif tanpa menghapus histori", () => {
     expect(getActiveCoursePjs(MOCK_COURSES, MOCK_COURSE_PJS)).toHaveLength(3);
 
-    const updatedCourses = toggleCourseActive(MOCK_COURSES, "course-001");
-    expect(updatedCourses.find((c) => c.id === "course-001")?.is_active).toBe(
+    const toggled = toggleCourseActive(
+      MOCK_COURSES,
+      MOCK_COURSE_PJS,
+      MOCK_ROLE_USERS,
+      "course-001",
+    );
+    expect(toggled.courses.find((c) => c.id === "course-001")?.is_active).toBe(
       false,
     );
     // Histori assignment tidak dihapus
     expect(MOCK_COURSE_PJS).toHaveLength(4);
     // Daftar PJ aktif berkurang 1
-    expect(getActiveCoursePjs(updatedCourses, MOCK_COURSE_PJS)).toHaveLength(2);
+    expect(getActiveCoursePjs(toggled.courses, MOCK_COURSE_PJS)).toHaveLength(
+      2,
+    );
+  });
+
+  it("memulihkan peran pj_matkul saat course direaktivasi (deactivate -> revoke -> reactivate)", () => {
+    // 1. Nonaktifkan KOM202 (course-002)
+    const deactivated = toggleCourseActive(
+      MOCK_COURSES,
+      MOCK_COURSE_PJS,
+      MOCK_ROLE_USERS,
+      "course-002",
+    );
+    // 2. Cabut PJ user-003 dari TEK204 (course-003) -> role pj_matkul terhapus
+    const revoked = revokeCoursePj(
+      deactivated.courses,
+      MOCK_COURSE_PJS,
+      deactivated.users,
+      { courseId: "course-003", userId: "user-003" },
+    );
+    expect(revoked.removedPjRole).toBe(true);
+    expect(revoked.users.find((u) => u.id === "user-003")?.roles).not.toContain(
+      "pj_matkul",
+    );
+
+    // 3. Aktifkan kembali KOM202 (course-002) -> role pj_matkul harus pulih
+    const reactivated = toggleCourseActive(
+      deactivated.courses,
+      revoked.assignments,
+      revoked.users,
+      "course-002",
+    );
+    expect(reactivated.restoredPjCount).toBe(1);
+    expect(reactivated.users.find((u) => u.id === "user-003")?.roles).toContain(
+      "pj_matkul",
+    );
+    expect(
+      getActiveCoursePjs(reactivated.courses, revoked.assignments).some(
+        (a) => a.course_id === "course-002" && a.user_id === "user-003",
+      ),
+    ).toBe(true);
   });
 });
 
@@ -174,6 +219,18 @@ describe("REQ-11 — penugasan PJ-Matkul & sinkronisasi peran pj_matkul", () => 
         (a) => a.course_id === "course-004" && a.user_id === "user-002",
       ),
     ).toBe(true);
+  });
+
+  it("mengabaikan pencabutan assignment yang tidak ditemukan tanpa menghapus peran pj_matkul yang sah", () => {
+    const res = revokeCoursePj(MOCK_COURSES, MOCK_COURSE_PJS, MOCK_ROLE_USERS, {
+      courseId: "course-999",
+      userId: "user-003",
+    });
+    expect(res.removedPjRole).toBe(false);
+    expect(res.assignments).toHaveLength(MOCK_COURSE_PJS.length);
+    expect(res.users.find((u) => u.id === "user-003")?.roles).toContain(
+      "pj_matkul",
+    );
   });
 });
 

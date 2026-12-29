@@ -37,6 +37,7 @@ import type {
   CoursePjAssignment,
   RoleUserEntry,
 } from "@/types/admin-courses-roles";
+import { useAdminCoursesRolesSession } from "./AdminCoursesRolesSession";
 
 interface CoursesClientProps {
   initialCourses: CourseEntry[];
@@ -54,10 +55,19 @@ export function CoursesClient({
   initialUsers,
   initialAssignments,
 }: CoursesClientProps) {
-  const [courses, setCourses] = useState<CourseEntry[]>(initialCourses);
-  const [users, setUsers] = useState<RoleUserEntry[]>(initialUsers);
-  const [assignments, setAssignments] =
+  const session = useAdminCoursesRolesSession();
+  const [localCourses, setLocalCourses] =
+    useState<CourseEntry[]>(initialCourses);
+  const [localUsers, setLocalUsers] = useState<RoleUserEntry[]>(initialUsers);
+  const [localAssignments, setLocalAssignments] =
     useState<CoursePjAssignment[]>(initialAssignments);
+
+  const courses = session ? session.courses : localCourses;
+  const setCourses = session ? session.setCourses : setLocalCourses;
+  const users = session ? session.users : localUsers;
+  const setUsers = session ? session.setUsers : setLocalUsers;
+  const assignments = session ? session.assignments : localAssignments;
+  const setAssignments = session ? session.setAssignments : setLocalAssignments;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<
@@ -76,8 +86,10 @@ export function CoursesClient({
   function handleDialogCloseAutoFocus(event: Event) {
     const trigger = triggerRef.current;
     triggerRef.current = null;
-    if (!trigger || !trigger.isConnected || trigger.hasAttribute("disabled")) {
-      event.preventDefault();
+    event.preventDefault();
+    if (trigger && trigger.isConnected && !trigger.hasAttribute("disabled")) {
+      trigger.focus();
+    } else {
       searchInputRef.current?.focus();
     }
   }
@@ -134,6 +146,7 @@ export function CoursesClient({
   }, [courses, searchQuery, statusFilter]);
 
   function openAddCourse() {
+    captureTrigger();
     setCodeInput("");
     setNameInput("");
     setSemesterInput("2026-2027-genap");
@@ -171,17 +184,27 @@ export function CoursesClient({
   function handleConfirmToggleCourse() {
     if (!toggleTarget) return;
     const nextActive = !toggleTarget.is_active;
-    setCourses((prev) => toggleCourseActive(prev, toggleTarget.id));
+    const result = toggleCourseActive(
+      courses,
+      assignments,
+      users,
+      toggleTarget.id,
+    );
+    setCourses(result.courses);
+    setUsers(result.users);
     setFeedback({
       tone: "success",
       text: nextActive
-        ? `Mata kuliah ${toggleTarget.code} diaktifkan kembali.`
-        : `Mata kuliah ${toggleTarget.code} dinonaktifkan. Tugas dan histori PJ lama tetap tersimpan.`,
+        ? result.restoredPjCount > 0
+          ? `Mata kuliah ${toggleTarget.code} (${toggleTarget.semester}) diaktifkan kembali dan peran PJ-Matkul dipulihkan untuk ${result.restoredPjCount} mahasiswa.`
+          : `Mata kuliah ${toggleTarget.code} (${toggleTarget.semester}) diaktifkan kembali.`
+        : `Mata kuliah ${toggleTarget.code} (${toggleTarget.semester}) dinonaktifkan. Tugas dan histori PJ lama tetap tersimpan.`,
     });
     setToggleTarget(null);
   }
 
   function openAssignPj() {
+    captureTrigger();
     setSelectedCourseId(activeCourses[0]?.id ?? "");
     setSelectedUserId(activeUsers[0]?.id ?? "");
     setAssignError(null);
@@ -447,7 +470,6 @@ export function CoursesClient({
                           <Button
                             type="button"
                             variant={course.is_active ? "outline" : "secondary"}
-                            size="sm"
                             onClick={() => {
                               captureTrigger();
                               setToggleTarget(course);
@@ -457,7 +479,7 @@ export function CoursesClient({
                                 ? `Nonaktifkan ${course.code}`
                                 : `Aktifkan kembali ${course.code}`
                             }
-                            className="min-h-9"
+                            className="min-h-11"
                           >
                             {course.is_active
                               ? "Nonaktifkan"
@@ -536,7 +558,7 @@ export function CoursesClient({
                             setRevokeTarget(assignment);
                           }}
                           aria-label={`Cabut PJ ${user?.nim} dari ${course?.code}`}
-                          className="min-h-11 w-full"
+                          className="min-h-11 w-full text-foreground"
                         >
                           Cabut PJ
                         </Button>
@@ -585,13 +607,12 @@ export function CoursesClient({
                             <Button
                               type="button"
                               variant="destructive"
-                              size="sm"
                               onClick={() => {
                                 captureTrigger();
                                 setRevokeTarget(assignment);
                               }}
                               aria-label={`Cabut PJ ${user?.nim} dari ${course?.code}`}
-                              className="min-h-9"
+                              className="min-h-11 text-foreground"
                             >
                               Cabut PJ
                             </Button>
@@ -609,7 +630,10 @@ export function CoursesClient({
 
       {/* Dialog: Tambah Mata Kuliah */}
       <Dialog open={addCourseOpen} onOpenChange={setAddCourseOpen}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogContent
+          onCloseAutoFocus={handleDialogCloseAutoFocus}
+          className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
+        >
           <DialogHeader>
             <DialogTitle>Tambah Mata Kuliah</DialogTitle>
             <DialogDescription>
@@ -641,10 +665,16 @@ export function CoursesClient({
                   setCodeInput(normalizeCourseCode(e.target.value))
                 }
                 placeholder="KOM201"
+                aria-invalid={Boolean(courseErrors.code)}
+                aria-describedby={
+                  courseErrors.code ? "course-code-error" : undefined
+                }
                 className="min-h-11 font-mono"
               />
               {courseErrors.code ? (
-                <p className="text-xs text-destructive">{courseErrors.code}</p>
+                <p id="course-code-error" className="text-xs text-destructive">
+                  {courseErrors.code}
+                </p>
               ) : null}
             </div>
 
@@ -655,10 +685,16 @@ export function CoursesClient({
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 placeholder="Basis Data"
+                aria-invalid={Boolean(courseErrors.name)}
+                aria-describedby={
+                  courseErrors.name ? "course-name-error" : undefined
+                }
                 className="min-h-11"
               />
               {courseErrors.name ? (
-                <p className="text-xs text-destructive">{courseErrors.name}</p>
+                <p id="course-name-error" className="text-xs text-destructive">
+                  {courseErrors.name}
+                </p>
               ) : null}
             </div>
 
@@ -669,14 +705,26 @@ export function CoursesClient({
                 value={semesterInput}
                 onChange={(e) => setSemesterInput(e.target.value)}
                 placeholder="2026-2027-genap"
+                aria-invalid={Boolean(courseErrors.semester)}
+                aria-describedby={
+                  courseErrors.semester
+                    ? "course-semester-error"
+                    : "course-semester-hint"
+                }
                 className="min-h-11 font-mono"
               />
               {courseErrors.semester ? (
-                <p className="text-xs text-destructive">
+                <p
+                  id="course-semester-error"
+                  className="text-xs text-destructive"
+                >
                   {courseErrors.semester}
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground">
+                <p
+                  id="course-semester-hint"
+                  className="text-xs text-muted-foreground"
+                >
                   Format: YYYY-YYYY-genap atau YYYY-YYYY-ganjil
                 </p>
               )}
@@ -718,8 +766,8 @@ export function CoursesClient({
             </DialogTitle>
             <DialogDescription>
               {toggleTarget?.is_active
-                ? `Mata kuliah ${toggleTarget.code} (${toggleTarget.name}) akan disembunyikan dari daftar aktif. Tugas lama dan rekam jejak PJ tetap tersimpan.`
-                : `Mata kuliah ${toggleTarget?.code} (${toggleTarget?.name}) akan ditampilkan kembali di daftar aktif.`}
+                ? `Mata kuliah ${toggleTarget.code} — ${toggleTarget.name} (${toggleTarget.semester}) akan disembunyikan dari daftar aktif. Tugas lama dan rekam jejak PJ tetap tersimpan.`
+                : `Mata kuliah ${toggleTarget?.code} — ${toggleTarget?.name} (${toggleTarget?.semester}) akan ditampilkan kembali di daftar aktif beserta penugasan PJ-nya.`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -744,7 +792,10 @@ export function CoursesClient({
 
       {/* Dialog: Tugaskan PJ-Matkul */}
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogContent
+          onCloseAutoFocus={handleDialogCloseAutoFocus}
+          className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md"
+        >
           <DialogHeader>
             <DialogTitle>Tugaskan PJ-Matkul</DialogTitle>
             <DialogDescription>
@@ -756,6 +807,7 @@ export function CoursesClient({
           <form onSubmit={handleAssignSubmit} className="space-y-4" noValidate>
             {assignError ? (
               <div
+                id="pj-assign-error"
                 role="alert"
                 className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-foreground"
               >
@@ -768,6 +820,8 @@ export function CoursesClient({
               <select
                 id="pj-course-select"
                 value={selectedCourseId}
+                aria-invalid={Boolean(assignError)}
+                aria-describedby={assignError ? "pj-assign-error" : undefined}
                 onChange={(e) => {
                   setSelectedCourseId(e.target.value);
                   setAssignError(null);
@@ -787,6 +841,8 @@ export function CoursesClient({
               <select
                 id="pj-user-select"
                 value={selectedUserId}
+                aria-invalid={Boolean(assignError)}
+                aria-describedby={assignError ? "pj-assign-error" : undefined}
                 onChange={(e) => {
                   setSelectedUserId(e.target.value);
                   setAssignError(null);
@@ -833,7 +889,7 @@ export function CoursesClient({
             <DialogTitle>Cabut Penugasan PJ-Matkul</DialogTitle>
             <DialogDescription>
               {revokeTarget
-                ? `Cabut ${userMap.get(revokeTarget.user_id)?.full_name ?? "mahasiswa"} sebagai PJ untuk mata kuliah ${courseMap.get(revokeTarget.course_id)?.code ?? ""}?`
+                ? `Cabut ${userMap.get(revokeTarget.user_id)?.full_name ?? "mahasiswa"} sebagai PJ untuk mata kuliah ${courseMap.get(revokeTarget.course_id)?.code ?? ""} (${courseMap.get(revokeTarget.course_id)?.semester ?? ""})?`
                 : ""}
             </DialogDescription>
           </DialogHeader>
@@ -862,7 +918,7 @@ export function CoursesClient({
               type="button"
               variant="destructive"
               onClick={handleConfirmRevokePj}
-              className="min-h-11"
+              className="min-h-11 text-foreground"
             >
               Cabut PJ
             </Button>

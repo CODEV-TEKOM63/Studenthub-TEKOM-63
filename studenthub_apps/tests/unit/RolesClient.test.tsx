@@ -2,8 +2,14 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { AdminCoursesRolesSession } from "@/components/features/admin/AdminCoursesRolesSession";
+import { CoursesClient } from "@/components/features/admin/CoursesClient";
 import { RolesClient } from "@/components/features/admin/RolesClient";
-import { MOCK_COURSE_PJS, MOCK_ROLE_USERS } from "@/lib/fixtures/courses-roles";
+import {
+  MOCK_COURSE_PJS,
+  MOCK_COURSES,
+  MOCK_ROLE_USERS,
+} from "@/lib/fixtures/courses-roles";
 import {
   MSG_LAST_ADMIN,
   MSG_ROLE_DUPLICATE,
@@ -85,5 +91,70 @@ describe("RolesClient — mock /admin/roles", () => {
     expect(screen.getByRole("status").textContent).toContain(
       "2 penugasan mata kuliah",
     );
+  });
+
+  it("menyinkronkan perubahan assignment dan role antarhalaman Courses dan Roles dalam satu sesi", () => {
+    const view = render(
+      <AdminCoursesRolesSession>
+        <CoursesClient
+          initialCourses={MOCK_COURSES}
+          initialUsers={MOCK_ROLE_USERS}
+          initialAssignments={MOCK_COURSE_PJS}
+        />
+      </AdminCoursesRolesSession>,
+    );
+
+    // Skenario A: Assign user-006 (9006) ke KOM201 di Courses -> role PJ muncul di Roles
+    fireEvent.click(
+      screen.getByRole("button", { name: "+ Tugaskan PJ-Matkul" }),
+    );
+    fireEvent.change(screen.getByLabelText("Mata Kuliah Aktif"), {
+      target: { value: "course-001" },
+    });
+    fireEvent.change(screen.getByLabelText("Mahasiswa Aktif"), {
+      target: { value: "user-006" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Simpan Penugasan" }));
+
+    view.rerender(
+      <AdminCoursesRolesSession>
+        <RolesClient
+          initialUsers={MOCK_ROLE_USERS}
+          initialAssignments={MOCK_COURSE_PJS}
+        />
+      </AdminCoursesRolesSession>,
+    );
+    expect(
+      screen.getAllByRole("button", {
+        name: "Cabut peran PJ-Matkul dari J0404269006",
+      }).length,
+    ).toBeGreaterThan(0);
+
+    // Skenario B: Cabut role PJ user-003 (9003) di Roles -> assignment hilang di Courses
+    const revokeRoleButtons = screen.getAllByRole("button", {
+      name: "Cabut peran PJ-Matkul dari J0404269003",
+    });
+    fireEvent.click(revokeRoleButtons[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Cabut Peran" }));
+
+    view.rerender(
+      <AdminCoursesRolesSession>
+        <CoursesClient
+          initialCourses={MOCK_COURSES}
+          initialUsers={MOCK_ROLE_USERS}
+          initialAssignments={MOCK_COURSE_PJS}
+        />
+      </AdminCoursesRolesSession>,
+    );
+    expect(
+      screen.queryByRole("button", {
+        name: "Cabut PJ J0404269003 dari KOM202",
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", {
+        name: "Cabut PJ J0404269003 dari TEK204",
+      }),
+    ).toBeNull();
   });
 });
