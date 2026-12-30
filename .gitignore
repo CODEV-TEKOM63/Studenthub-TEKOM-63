@@ -1,19 +1,13 @@
-# Environment
-.env
-.env.*
+# local agent config
+.agent/
+
+# secret dan kredensial (aturan khusus aplikasi ada di studenthub_apps/.gitignore)
+.env*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
-# Supabase lokal
-supabase/.temp/
-supabase/.branches/
-
-# Dependensi dan hasil build
-node_modules/
-dist/
-build/
-.next/
-
-# Arsip dan file sistem
-S1-IRV-1.zip
-.DS_Store
-*.log
+# dump database lokal (bisa memuat data mahasiswa)
+*.dump
