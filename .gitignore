@@ -1,2 +1,19 @@
-# local agent config
-.agent/
+# Environment
+.env
+.env.*
+!.env.example
+
+# Supabase lokal
+supabase/.temp/
+supabase/.branches/
+
+# Dependensi dan hasil build
+node_modules/
+dist/
+build/
+.next/
+
+# Arsip dan file sistem
+S1-IRV-1.zip
+.DS_Store
+*.log
