@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseTimestamp } from "@/lib/utils/task-timestamp";
 
 /** Status publikasi tugas (`draft` atau `published`). */
 export const taskStatusSchema = z.enum(["draft", "published"]);
@@ -23,9 +24,20 @@ const dueAtSchema = z
   .string()
   .trim()
   .min(1, "Batas waktu wajib diisi")
-  .refine((value) => !Number.isNaN(Date.parse(value)), {
-    message: "Format tanggal/waktu tidak valid",
-  });
+  .refine(
+    (value) => {
+      try {
+        parseTimestamp(value, "due_at");
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    {
+      message:
+        "Format tanggal/waktu harus ISO 8601 yang valid dengan zona waktu eksplisit (misal +07:00 atau Z)",
+    },
+  );
 
 const LEGACY_TASK_KEYS = ["attachment_url", "external_link"] as const;
 

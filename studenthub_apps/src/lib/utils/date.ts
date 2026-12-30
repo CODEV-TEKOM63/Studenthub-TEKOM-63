@@ -1,4 +1,5 @@
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
+import { parseTimestamp } from "@/lib/utils/task-timestamp";
 import type { ReminderKind } from "@/types/shared";
 
 export const WIB_TIMEZONE = "Asia/Jakarta";
@@ -73,15 +74,16 @@ export function getWibWindow(now: Date = new Date()): {
 
 function toWibYmd(target: Date | string): string {
   if (typeof target === "string") {
-    if (YMD_REGEX.test(target)) {
-      parseYmdParts(target);
-      return target;
+    const trimmed = target.trim();
+    if (YMD_REGEX.test(trimmed)) {
+      parseYmdParts(trimmed);
+      return trimmed;
     }
-    const parsed = new Date(target);
-    if (Number.isNaN(parsed.getTime())) {
-      throw new Error(`Invalid target date: "${target}"`);
-    }
-    return formatWibDate(parsed);
+    const instant = parseTimestamp(trimmed, "target");
+    return formatWibDate(new Date(instant));
+  }
+  if (Number.isNaN(target.getTime())) {
+    throw new RangeError("Invalid target Date instance");
   }
   return formatWibDate(target);
 }

@@ -99,6 +99,22 @@ describe("task validator", () => {
     expect(parsed.status).toBe("draft");
   });
 
+  it("rejects due_at without explicit timezone offset or with impossible calendar dates", () => {
+    for (const invalidDueAt of [
+      "2027-01-10T23:59",
+      "2027-01-10T23:59:00",
+      "2027-02-30T23:59:00+07:00",
+      "2027-04-31T10:00:00Z",
+    ]) {
+      expect(
+        taskSchema.safeParse({
+          ...validTask,
+          due_at: invalidDueAt,
+        }).success,
+      ).toBe(false);
+    }
+  });
+
   it("rejects invalid link URLs and unsafe protocols", () => {
     expect(
       taskSchema.safeParse({

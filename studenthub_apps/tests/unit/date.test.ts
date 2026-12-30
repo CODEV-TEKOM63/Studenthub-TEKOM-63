@@ -73,4 +73,19 @@ describe("WIB date helpers (Asia/Jakarta)", () => {
       expect(() => getWibRelativeDay(invalid, now)).toThrow();
     }
   });
+
+  it("rejects timestamps without explicit timezone offset or with impossible calendar dates", () => {
+    const now = new Date("2027-01-10T00:00:00.000Z");
+    for (const invalidTimestamp of [
+      "2027-01-10T23:59",
+      "2027-01-10T23:59:00",
+      "2027-02-30T23:59:00+07:00",
+      "2027-04-31T10:00:00Z",
+    ]) {
+      expect(() => getWibRelativeDay(invalidTimestamp, now)).toThrow(
+        RangeError,
+      );
+      expect(() => getReminderKind(invalidTimestamp, now)).toThrow(RangeError);
+    }
+  });
 });
