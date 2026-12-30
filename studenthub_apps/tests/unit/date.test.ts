@@ -36,7 +36,7 @@ describe("WIB date helpers (Asia/Jakarta)", () => {
     expect(addWibDays("2026-12-31", 1)).toBe("2027-01-01");
   });
 
-  it("classifies Hari-H (D-0), H-1 (D-1), and H-3 (D-3) across year boundary", () => {
+  it("classifies Hari-H (D-0), H-1 (D-1), H-2 (D-2), and H-3 (D-3) across year boundary", () => {
     // 2026-12-29 23:30:00 WIB
     const now = new Date("2026-12-29T16:30:00.000Z");
 
@@ -48,13 +48,17 @@ describe("WIB date helpers (Asia/Jakarta)", () => {
     expect(getWibRelativeDay("2026-12-29T17:05:00.000Z", now)).toBe(1);
     expect(getReminderKind("2026-12-29T17:05:00.000Z", now)).toBe("D-1");
 
-    // H-2: tidak termasuk D-0 / D-1 / D-3
+    // H-2: didukung sesuai preferensi REQ-27
     expect(getWibRelativeDay("2026-12-31", now)).toBe(2);
-    expect(getReminderKind("2026-12-31", now)).toBeNull();
+    expect(getReminderKind("2026-12-31", now)).toBe("D-2");
 
     // H-3: 2027-01-01 (lintas tahun)
     expect(getWibRelativeDay("2027-01-01", now)).toBe(3);
     expect(getReminderKind("2027-01-01", now)).toBe("D-3");
+
+    // H-4: di luar jadwal pengingat (D-0 sampai D-3)
+    expect(getWibRelativeDay("2027-01-02", now)).toBe(4);
+    expect(getReminderKind("2027-01-02", now)).toBeNull();
 
     // Overdue
     expect(getWibRelativeDay("2026-12-28", now)).toBe(-1);

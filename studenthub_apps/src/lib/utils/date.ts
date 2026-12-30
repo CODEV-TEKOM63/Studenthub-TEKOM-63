@@ -56,7 +56,7 @@ export function getWibDayBounds(ymd: string): { start: Date; end: Date } {
 /**
  * Menghasilkan label tanggal hari ini di WIB dan rentang query 4 hari
  * `[hari ini 00:00 WIB, hari ini + 4 hari 00:00 WIB)` untuk kebutuhan reminder
- * Hari-H (D-0), H-1 (D-1), hingga H-3 (D-3) sesuai Design §6 (REQ-23, REQ-42).
+ * Hari-H (D-0), H-1 (D-1), H-2 (D-2), hingga H-3 (D-3) sesuai Design §6 (REQ-23, REQ-27, REQ-42).
  */
 export function getWibWindow(now: Date = new Date()): {
   today: string;
@@ -108,7 +108,7 @@ export function getWibRelativeDay(
 
 /**
  * Memetakan deadline `target` terhadap `now` (zona WIB) ke jenis pengingat
- * `"D-0"`, `"D-1"`, `"D-3"`, atau `null` bila di luar jadwal pengingat.
+ * `"D-0"`, `"D-1"`, `"D-2"`, `"D-3"`, atau `null` bila di luar jadwal pengingat.
  */
 export function getReminderKind(
   target: Date | string,
@@ -117,6 +117,7 @@ export function getReminderKind(
   const diffDays = getWibRelativeDay(target, now);
   if (diffDays === 0) return "D-0";
   if (diffDays === 1) return "D-1";
+  if (diffDays === 2) return "D-2";
   if (diffDays === 3) return "D-3";
   return null;
 }

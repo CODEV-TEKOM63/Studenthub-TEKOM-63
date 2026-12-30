@@ -9,5 +9,5 @@ export type EmailProvider = "brevo" | "gmail" | "memory";
 export type EmailPurpose = "password" | "reset" | "reminder";
 export type Source = "direct" | "wa" | "email" | "telegram";
 export type AttemptType = "activate" | "login";
-export type ReminderKind = "D-0" | "D-1" | "D-3";
+export type ReminderKind = "D-0" | "D-1" | "D-2" | "D-3";
 export type NIM = string; // validated: /^[A-Z][0-9]{10}$/
