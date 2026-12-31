@@ -1,4 +1,4 @@
--- Task meminta 'course aktif', pastikan ada data di dalam kolomnya
+-- Task meminta "course aktif", jadi pastikan ada kolom is_active di courses
 alter table public.courses add column if not exists is_active boolean not null default true;
 
 create or replace function public.has_role(p_role text) returns boolean
@@ -47,7 +47,10 @@ begin
   end if;
   return query select
     (select count(distinct d.user_id) from public.daily_activity d
-      where d.activity_date between v_today - 6 and v_today),
+      join public.profiles p on p.id = d.user_id
+      join public.student_roster s on s.nim = p.nim
+      where d.activity_date between v_today - 6 and v_today
+        and p.is_active and s.status::text <> 'disabled'),
     (select count(*) from public.student_roster s where s.status::text <> 'disabled');
 end $$;
 
